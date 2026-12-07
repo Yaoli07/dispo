@@ -144,6 +144,7 @@ section.block{padding:56px 0}
 .score i{width:9px;height:9px;border-radius:50%;background:var(--vert);display:inline-block}
 
 /* Search layout */
+.ftog{display:none}
 .search-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px;align-items:start;padding:28px 0 60px}
 .filters{padding:18px;display:flex;flex-direction:column;gap:18px;position:sticky;top:84px}
 .filters h3{font-size:17px}
@@ -343,11 +344,18 @@ body.lite .lite-only{display:block}
   .top .wrap{height:auto;flex-wrap:wrap;padding-top:10px;padding-bottom:8px;gap:8px 14px}
   nav.main{order:3;flex-basis:100%}
   .lite-toggle span.t{display:none}
+  .ftog{display:inline-flex}
   .searchbox{grid-template-columns:minmax(0,1fr)}
   .steps,.hero-facts,.tiles,.form-grid,.equip,.cl,.slots{grid-template-columns:minmax(0,1fr)}
   .compare{grid-template-columns:minmax(0,1fr)}
   .photos{grid-template-columns:repeat(2,minmax(0,1fr))}
   .scene3d{height:340px}
+  .wall{aspect-ratio:4/5}
+  .wall .sign{top:9%}
+  .wall .strike{top:20%}
+  .wall .float{right:5%;left:5%;width:auto;bottom:5%}
+  .filters:not(.open) > :not(:first-child){display:none}
+  .filters:not(.open){padding-bottom:14px}
   .road{grid-template-columns:minmax(0,1fr)}
   .myroom{grid-template-columns:minmax(0,1fr)}
   .myroom .acts{justify-content:flex-start}
@@ -671,8 +679,8 @@ function viewSearch(){
   var list = filtered();
   var f = S.f;
   var n = list.length;
-  var filtersHtml = '<aside class="card filters" aria-label="'+L('Filtres','Filters')+'">'+
-    '<div style="display:flex;justify-content:space-between;align-items:center"><h3>'+L('Filtres','Filters')+'</h3><button class="btn btn-ghost" style="min-height:36px;padding:0 10px;font-size:13px" data-act="reset">'+L('Réinitialiser','Reset')+'</button></div>'+
+  var filtersHtml = '<aside class="card filters'+(S.fOpen?' open':'')+'" aria-label="'+L('Filtres','Filters')+'">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center"><h3>'+L('Filtres','Filters')+'</h3><button class="btn btn-ghost ftog" style="min-height:36px;padding:0 12px;font-size:13px" data-act="ftoggle" aria-expanded="'+(!!S.fOpen)+'">'+(S.fOpen?L('Masquer','Hide'):L('Afficher','Show'))+'</button><button class="btn btn-ghost" style="min-height:36px;padding:0 10px;font-size:13px" data-act="reset">'+L('Réinitialiser','Reset')+'</button></div>'+
     '<div class="fgroup"><label class="lbl" for="f-max">'+L('Loyer max : ','Max rent: ')+'<span class="num" id="f-max-v">'+F(f.max)+'</span></label><input type="range" id="f-max" min="8000" max="35000" step="1000" value="'+f.max+'"></div>'+
     '<div class="fgroup"><span class="lbl">'+L('Quartier','Neighbourhood')+'</span>'+chipGroup('q', QUARTIERS.map(function(q){return q.id;}), f.quartiers)+'</div>'+
     '<div class="fgroup"><span class="lbl">'+L('Type','Type')+'</span>'+chipGroup('t', TYPES, f.types, tn)+'</div>'+
@@ -1158,6 +1166,7 @@ document.addEventListener('click', function(e){
     var arr = act==='toggle-q' ? S.f.quartiers : S.f.types;
     var j = arr.indexOf(v); if(j>=0) arr.splice(j,1); else arr.push(v); rerender(); return;
   }
+  if(act==='ftoggle'){ S.fOpen=!S.fOpen; rerender(); return; }
   if(act==='reset'){ S.f = {max:35000, quartiers:[], types:[], douche:false, compteur:false, meuble:false, coloc:false, fresh:false}; rerender(); return; }
   if(act==='view'){ S.view = v; rerender(); return; }
   if(act==='vtab'){ S.viewerTab = v; rerender(); return; }
