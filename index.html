@@ -290,6 +290,8 @@ table.t th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:
 table.t td.r,table.t th.r{text-align:right}
 .tbl{overflow-x:auto}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--ink-2);font-size:14px;background:#fff}
+.datalink{color:var(--ink-2);text-decoration:underline dotted;text-underline-offset:3px}
+.datalink:hover{color:var(--laterite)}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:calc(100% - 32px)}
 
@@ -615,7 +617,7 @@ function renderChrome(){
   document.getElementById('lang-fr').setAttribute('aria-pressed', String(LANG==='fr'));
   document.getElementById('cur-xof').setAttribute('aria-pressed', String(CUR==='XOF'));
   document.getElementById('cur-mad').setAttribute('aria-pressed', String(CUR==='MAD'));
-  document.getElementById('foot').innerHTML = '<div><strong style="color:var(--ink)">Dispo</strong> · '+L('chambres étudiantes vérifiées à Parakou · projet étudiant, prototype 2026','verified student rooms in Parakou · student project, 2026 prototype')+'</div><div>'+L('Avance sur loyer plafonnée à 3 mois : loi n°2018-12 sur le bail à usage d’habitation.','Rent advance capped at 3 months: Benin law no. 2018-12 on residential leases.')+'</div>';
+  document.getElementById('foot').innerHTML = '<div><strong style="color:var(--ink)">Dispo</strong> · '+L('chambres étudiantes vérifiées à Parakou · projet étudiant, prototype 2026','verified student rooms in Parakou · student project, 2026 prototype')+'</div><div>'+L('Avance sur loyer plafonnée à 3 mois : loi n°2018-12 sur le bail à usage d’habitation.','Rent advance capped at 3 months: Benin law no. 2018-12 on residential leases.')+' · <a class="datalink" href="https://yaoli07.github.io/dispo/donnees.html" target="_blank" rel="noopener">'+L('Données d’entretien','Interview data')+'</a></div>';
 }
 
 /* ---------- Views ---------- */
