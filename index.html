@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispo Parakou</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout idea: a lime-washed wall (chaux) as ground, laterite red as the one bold accent, availability green as status only. App shell + hash views. */
+  --chaux:#EFF1EA;
+  --surface:#FFFFFF;
+  --ink:#16211C;
+  --ink-2:#4A5650;
+  --line:#D9DED5;
+  --laterite:#B4462A;
+  --laterite-deep:#8E3420;
+  --laterite-soft:#F5E2D9;
+  --vert:#16704D;
+  --vert-soft:#DFF0E6;
+  --ambre:#8A5B00;
+  --ambre-soft:#FBEFD2;
+  --momo:#F5C518;
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-sign:'Permanent Marker','Comic Sans MS',cursive;
+  --r:14px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--chaux);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;line-height:1.1;text-wrap:balance;letter-spacing:-0.01em}
+p{margin:0}
+a{color:var(--laterite-deep)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--laterite);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Demo banner + header */
+.demo{background:var(--ink);color:#E9EDE6;font-size:13px;text-align:center;padding:7px 16px}
+.demo strong{color:var(--momo)}
+header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:saturate(1.4) blur(6px)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.logo{display:flex;align-items:baseline;gap:2px;font-family:var(--font-display);font-weight:800;font-size:27px;letter-spacing:-0.04em;color:var(--ink);text-decoration:none}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--laterite);display:inline-block;font-style:normal}
+.logo small{font-family:var(--font-body);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-left:8px}
+nav.main{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+nav.main a{text-decoration:none;color:var(--ink-2);font-weight:700;font-size:15px;padding:9px 12px;border-radius:10px;white-space:nowrap}
+nav.main a:hover{color:var(--ink);background:var(--chaux)}
+nav.main a[aria-current="page"]{color:var(--ink);background:var(--chaux);box-shadow:inset 0 -3px 0 var(--laterite)}
+.lite-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.switch{position:relative;width:40px;height:24px;border-radius:12px;border:1px solid var(--line);background:#E4E8E1;padding:0}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.switch[aria-checked="true"]{background:var(--vert);border-color:var(--vert)}
+.switch[aria-checked="true"]::after{left:18px}
+
+/* Buttons, chips, pills */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid transparent;font-weight:700;font-size:15px;text-decoration:none;transition:transform .08s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ink:hover{background:#26352D}
+.btn-lat{background:var(--laterite);color:#fff}
+.btn-lat:hover{background:var(--laterite-deep)}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ink-2)}
+.btn[disabled]{background:#AEB7B1;color:#fff;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700;color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.tag-vert{background:var(--vert-soft);color:var(--vert)}
+.tag-ambre{background:var(--ambre-soft);color:var(--ambre)}
+.tag-gris{background:#ECEFEA;color:var(--ink-2)}
+.tag-lat{background:var(--laterite-soft);color:var(--laterite-deep)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.muted{color:var(--ink-2)}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--laterite-deep)}
+section.block{padding:56px 0}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.section-head h2{font-size:clamp(26px,3.2vw,36px)}
+
+/* HERO */
+.hero{padding:44px 0 30px}
+.hero .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(38px,5.6vw,66px);font-weight:800;letter-spacing:-0.035em}
+.hero h1 em{font-style:normal;color:var(--laterite)}
+.hero .lead{font-size:19px;color:var(--ink-2);max-width:34ch;margin-top:18px}
+.searchbox{margin-top:26px;padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.field .lbl{font-size:13px;font-weight:700;color:var(--ink-2)}
+.field select,.field input[type=text],.field input[type=tel],.field input[type=number]{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;width:100%}
+.field input:focus,.field select:focus{border-color:var(--ink)}
+.wall{position:relative;aspect-ratio:5/4.3;border-radius:22px;overflow:hidden;background:
+  radial-gradient(120% 80% at 20% 0%,#C9583A 0%,transparent 60%),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 7px),
+  #B54A2C;box-shadow:0 30px 60px -30px rgba(80,25,10,.55)}
+.wall::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 60px,transparent 60px 122px),repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 40px)}
+.wall .sign{position:absolute;left:8%;top:12%;font-family:var(--font-sign);color:#F7F1E6;line-height:1.05;transform:rotate(-4deg);text-shadow:0 1px 0 rgba(0,0,0,.15)}
+.wall .sign .a{font-size:clamp(40px,6vw,74px)}
+.wall .sign .p{font-size:clamp(22px,3vw,36px);opacity:.95}
+.wall .strike{position:absolute;left:5%;top:30%;width:80%;height:9px;background:var(--ink);border-radius:6px;transform:rotate(-9deg);transform-origin:left;animation:strike .6s .9s both cubic-bezier(.6,.1,.3,1)}
+@keyframes strike{from{transform:rotate(-9deg) scaleX(0)}to{transform:rotate(-9deg) scaleX(1)}}
+.wall .float{position:absolute;right:6%;bottom:7%;width:min(330px,78%);padding:16px;border-radius:16px;background:#fff;box-shadow:0 22px 40px -18px rgba(0,0,0,.45);animation:rise .7s 1.3s both cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:.0;transform:translateY(24px) rotate(2deg)}to{opacity:1;transform:none}}
+.float .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.float h4{font-size:18px}
+.float .price{font-family:var(--font-display);font-weight:800;font-size:22px}
+.trust-mini{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--ink-2)}
+.ring{--v:80;width:42px;height:42px;border-radius:50%;background:conic-gradient(var(--vert) calc(var(--v)*1%),#E3E8E2 0);display:grid;place-items:center;flex-shrink:0}
+.ring b{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:13px;font-family:var(--font-display)}
+.hero-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:34px}
+.fact{padding:16px 16px 14px}
+.fact .big{font-family:var(--font-display);font-weight:800;font-size:clamp(22px,2.4vw,30px);letter-spacing:-0.02em}
+.fact p{font-size:14px;color:var(--ink-2);margin-top:4px}
+
+/* How it works */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.step{padding:20px}
+.step .n{font-family:var(--font-sign);font-size:30px;color:var(--laterite);line-height:1}
+.step h3{font-size:19px;margin:10px 0 6px}
+.step p{font-size:15px;color:var(--ink-2)}
+
+/* Room cards */
+.grid-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.room-card{display:flex;flex-direction:column;overflow:hidden;text-decoration:none;color:inherit;transition:box-shadow .15s,transform .15s}
+.room-card:hover{box-shadow:0 14px 30px -18px rgba(22,33,28,.45);transform:translateY(-2px)}
+.thumb{position:relative;height:150px;display:flex;align-items:flex-end;padding:12px;overflow:hidden}
+.thumb svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.thumb .tag{position:relative}
+.fav{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.fav[aria-pressed="true"] svg path{fill:var(--laterite);stroke:var(--laterite)}
+.room-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.room-body .top-row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.room-body h3{font-size:18px}
+.room-body .price{font-family:var(--font-display);font-weight:800;font-size:19px;white-space:nowrap}
+.room-body .meta{font-size:14px;color:var(--ink-2)}
+.room-body .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--ink-2)}
+.score{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
+.score i{width:9px;height:9px;border-radius:50%;background:var(--vert);display:inline-block}
+
+/* Search layout */
+.search-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px;align-items:start;padding:28px 0 60px}
+.filters{padding:18px;display:flex;flex-direction:column;gap:18px;position:sticky;top:84px}
+.filters h3{font-size:17px}
+.fgroup{display:flex;flex-direction:column;gap:9px}
+.fgroup .lbl{font-size:13px;font-weight:700;color:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;min-height:32px}
+.check input{width:20px;height:20px;accent-color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--laterite)}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.results-head h1{font-size:28px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{border:none;background:none;min-height:42px;padding:0 14px;font-weight:700;font-size:14px;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.alert-strip{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin-bottom:16px;background:var(--laterite-soft);border:1px solid #EBC7B7;border-radius:var(--r);flex-wrap:wrap}
+.alert-strip p{font-size:15px}
+.empty{padding:28px;text-align:center}
+
+/* Map */
+.map-wrap{padding:14px}
+.map-wrap svg{width:100%;height:auto;display:block}
+.map-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);padding:6px 4px 0}
+.pin{cursor:pointer}
+.pin:focus{outline:none}
+.pin:focus circle.halo,.pin:hover circle.halo{opacity:1}
+
+/* Detail */
+.crumbs{padding:20px 0 0;font-size:14px}
+.crumbs a{color:var(--ink-2)}
+.detail{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:26px;padding:16px 0 70px;align-items:start}
+.viewer{overflow:hidden}
+.viewer-tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.viewer-tabs .hint{margin-left:auto;font-size:13px;color:var(--ink-2)}
+.scene3d{position:relative;height:420px;perspective:520px;overflow:hidden;background:#2A2522;cursor:grab;touch-action:pan-y;user-select:none}
+.scene3d:active{cursor:grabbing}
+.room3d{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.face{position:absolute;backface-visibility:hidden;overflow:hidden}
+.wallface{width:560px;height:340px;margin-left:-280px;margin-top:-170px}
+.floor,.ceil{width:560px;height:560px;margin-left:-280px;margin-top:-280px}
+.face svg{width:100%;height:100%;display:block}
+.hot{position:absolute;display:flex;align-items:center;gap:6px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.25);white-space:nowrap}
+.hot svg{width:14px;height:14px}
+.rot-ctrl{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.rot-ctrl button{width:46px;height:46px;border-radius:50%;border:none;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.compass{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:6px 10px;border-radius:999px}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px}
+.photo{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;display:flex;align-items:flex-end;padding:8px}
+.photo svg{position:absolute;inset:0;width:100%;height:100%}
+.photo span{position:relative;background:rgba(255,255,255,.92);font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:999px}
+.info{display:flex;flex-direction:column;gap:14px}
+.info .head h1{font-size:clamp(28px,3vw,38px)}
+.info .head .meta{color:var(--ink-2);margin-top:6px}
+.price-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.price-row .p{font-family:var(--font-display);font-weight:800;font-size:34px;letter-spacing:-0.02em}
+.panel{padding:16px}
+.panel h3{font-size:17px;margin-bottom:10px}
+.trust{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ring-lg{--v:80;width:86px;height:86px;border-radius:50%;background:conic-gradient(var(--vert) calc(var(--v)*1%),#E3E8E2 0);display:grid;place-items:center}
+.ring-lg b{width:68px;height:68px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:var(--font-display);font-size:26px}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:13px}
+.bar .track{grid-column:1/-1;height:6px;border-radius:4px;background:#E6EAE4;overflow:hidden;margin-top:-4px}
+.bar .track i{display:block;height:100%;background:var(--vert);border-radius:4px}
+.bar span:last-child{text-align:right;font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:none}
+.kv b{white-space:nowrap}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.compare > div{padding:12px;border-radius:12px}
+.compare .old{background:#F1EEEA}
+.compare .new{background:var(--vert-soft)}
+.compare .v{font-family:var(--font-display);font-weight:800;font-size:22px}
+.compare small{display:block;font-size:12.5px;color:var(--ink-2)}
+.equip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.equip div{display:flex;gap:8px;align-items:flex-start;font-size:15px}
+.equip svg{flex-shrink:0;margin-top:3px}
+.sticky-cta{position:sticky;bottom:12px;padding:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 18px 30px -20px rgba(0,0,0,.5);flex-wrap:wrap}
+.legal{font-size:13px;color:var(--ink-2)}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(18,24,21,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{width:min(520px,100%);max-height:calc(100% - 20px);overflow:auto;background:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.modal-head h2{font-size:24px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;flex-shrink:0}
+.progress{display:flex;gap:6px}
+.progress i{flex:1;height:5px;border-radius:3px;background:#E3E7E1}
+.progress i.on{background:var(--laterite)}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.slot{min-height:56px;border-radius:12px;border:1px solid var(--line);background:#fff;text-align:left;padding:8px 12px;font-weight:700;font-size:14px}
+.slot small{display:block;font-weight:400;color:var(--ink-2)}
+.slot[aria-pressed="true"]{border:2px solid var(--ink);background:var(--chaux)}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.op{min-height:56px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;display:flex;align-items:center;gap:10px;padding:0 12px}
+.op[aria-pressed="true"]{border:2px solid var(--ink)}
+.op .dot{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:700}
+.phone-prompt{background:#121815;color:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.phone-prompt .muted{color:#B9C3BD}
+.spinner{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ticket{border:2px dashed var(--ink);border-radius:16px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ticket .code{font-family:var(--font-display);font-weight:800;font-size:24px;letter-spacing:.06em}
+.notice{font-size:14px;padding:12px 14px;border-radius:12px;background:var(--chaux)}
+.notice.ok{background:var(--vert-soft);color:#0F4F36}
+.notice.err{background:var(--laterite-soft);color:var(--laterite-deep)}
+.notice.warn{background:var(--ambre-soft);color:#6B4700}
+
+/* Landlord / scouts / model */
+.page-hero{padding:40px 0 10px}
+.page-hero h1{font-size:clamp(32px,4.4vw,52px);font-weight:800;letter-spacing:-0.03em;max-width:20ch}
+.page-hero p{font-size:18px;color:var(--ink-2);margin-top:14px;max-width:60ch}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:22px;align-items:start;padding:24px 0 70px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{padding:14px}
+.tile .big{font-family:var(--font-display);font-weight:800;font-size:28px}
+.tile p{font-size:13px;color:var(--ink-2)}
+.myroom{padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.myroom h4{font-size:16px}
+.myroom .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-grid .full{grid-column:1/-1}
+.sms{background:#1B2520;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:9px}
+.sms .b{max-width:85%;padding:9px 12px;border-radius:14px;font-size:14px}
+.sms .me{align-self:flex-end;background:var(--momo);color:#1B1B1B;font-weight:700;border-bottom-right-radius:4px}
+.sms .them{align-self:flex-start;background:#2E3A34;color:#EAF0EC;border-bottom-left-radius:4px}
+.sms .lbl{color:#9FB0A7;font-size:12px;text-align:center}
+.mission{padding:16px;display:flex;flex-direction:column;gap:10px}
+.mission .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.meter{height:8px;border-radius:5px;background:#E6EAE4;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--laterite)}
+.model-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;position:relative}
+.road > div{padding:16px 16px 0;border-top:4px solid var(--line);position:relative}
+.road > div.now{border-top-color:var(--laterite)}
+.road > div::before{content:"";position:absolute;top:-10px;left:16px;width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--line)}
+.road > div.now::before{border-color:var(--laterite)}
+.road h4{font-size:16px;margin-bottom:6px}
+.road p{font-size:14px;color:var(--ink-2)}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th,table.t td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+table.t th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+table.t td.r,table.t th.r{text-align:right}
+.tbl{overflow-x:auto}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--ink-2);font-size:14px;background:#fff}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:calc(100% - 32px)}
+
+/* Lite (low data) mode */
+body.lite .heavy{display:none !important}
+body.lite .thumb{height:auto;min-height:56px;background:#F3F5F1 !important}
+body.lite .thumb svg.scene{display:none}
+.lite-only{display:none}
+body.lite .lite-only{display:block}
+
+@media (max-width:980px){
+.hero .hero-grid,.detail,.two,.search-layout{grid-template-columns:minmax(0,1fr)}
+  .filters{position:static}
+  .steps,.hero-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .road{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}
+  .model-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .top .wrap{height:auto;flex-wrap:wrap;padding-top:10px;padding-bottom:8px;gap:8px 14px}
+  nav.main{order:3;flex-basis:100%}
+  .lite-toggle span.t{display:none}
+  .searchbox{grid-template-columns:minmax(0,1fr)}
+  .steps,.hero-facts,.tiles,.form-grid,.equip,.cl,.slots{grid-template-columns:minmax(0,1fr)}
+  .compare{grid-template-columns:minmax(0,1fr)}
+  .photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scene3d{height:340px}
+  .road{grid-template-columns:minmax(0,1fr)}
+  .myroom{grid-template-columns:minmax(0,1fr)}
+  .myroom .acts{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+.seg.lang button{min-height:36px;padding:0 10px;font-size:13px}
+.cta-band{padding:26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+@media (max-width:640px){.cta-band{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo-banner"></div>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#accueil" id="logo">dispo<i aria-hidden="true"></i><small>Parakou</small></a>
+    <nav class="main" id="mainnav"></nav>
+    <div class="seg lang" role="group" aria-label="Language / Langue"><button data-act="lang" data-v="en" id="lang-en">EN</button><button data-act="lang" data-v="fr" id="lang-fr">FR</button></div>
+    <div class="lite-toggle"><span class="t" id="lite-label"></span><button class="switch" id="lite" role="switch" aria-checked="false" aria-labelledby="lite-label"></button></div>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Language ---------- */
+var LANG = 'en';
+try{ var sl = localStorage.getItem('dispo-lang'); if(sl==='fr'||sl==='en') LANG = sl; }catch(e){}
+function L(fr,en){ return LANG==='en' ? en : fr; }
+
+/* ---------- Data (fictional demo listings) ---------- */
+var QUARTIERS = [
+  {id:'Banikanni', km:1.0, ang:200},{id:'Kpébié', km:1.3, ang:330},{id:'Titirou', km:1.7, ang:60},{id:'Ganon', km:2.1, ang:130},
+  {id:'Albarika', km:2.5, ang:250},{id:'Madina', km:2.8, ang:20},{id:'Zongo', km:3.1, ang:165},{id:'Ladjifarani', km:3.5, ang:290}
+];
+var TYPES = ['Entrée-coucher','Chambre-salon','Studio meublé'];
+var TYPE_EN = {'Entrée-coucher':'Single room','Chambre-salon':'Room + lounge','Studio meublé':'Furnished studio'};
+function tn(t){ return LANG==='en' ? TYPE_EN[t] : t; }
+var EAU_EN = {'Puits':'well','Forage':'borehole','SONEB':'SONEB mains'};
+function eau(e){ return LANG==='en' ? EAU_EN[e] : e; }
+function own(o){ return LANG==='en' ? o.replace(/^Mme /,'Mrs ').replace(/^M\. /,'Mr ') : o; }
+var TINT = {'Entrée-coucher':'#E7DCCB','Chambre-salon':'#D9E4DA','Studio meublé':'#DCE1EA'};
+var ROOMS = [
+  {id:'r1',type:'Entrée-coucher',q:'Banikanni',loyer:12000,av:3,km:0.9,verif:2,scout:'Ismaël',owner:'M. Gounou',douche:'interne',wc:false,compteur:true,eau:'Puits',meuble:false,ventilo:true,cour:true,coloc:false,note:4.2,avis:5},
+  {id:'r2',type:'Chambre-salon',q:'Titirou',loyer:20000,av:3,km:1.8,verif:1,scout:'Nafissatou',owner:'Mme Bio',douche:'interne',wc:true,compteur:true,eau:'SONEB',meuble:false,ventilo:true,cour:true,coloc:true,note:4.6,avis:8},
+  {id:'r3',type:'Entrée-coucher',q:'Albarika',loyer:10000,av:2,km:2.5,verif:5,scout:'Ismaël',owner:'M. Sabi',douche:'commune',wc:false,compteur:false,eau:'Forage',meuble:false,ventilo:false,cour:true,coloc:false,note:3.8,avis:3},
+  {id:'r4',type:'Chambre-salon',q:'Banikanni',loyer:18000,av:3,km:1.1,verif:0,scout:'Ismaël',owner:'M. Gounou',douche:'interne',wc:true,compteur:true,eau:'SONEB',meuble:false,ventilo:true,cour:true,coloc:true,note:4.4,avis:6},
+  {id:'r5',type:'Studio meublé',q:'Zongo',loyer:25000,av:3,km:3.1,verif:3,scout:'Nafissatou',owner:'Mme Orou',douche:'interne',wc:true,compteur:true,eau:'SONEB',meuble:true,ventilo:true,cour:false,coloc:false,note:4.7,avis:4},
+  {id:'r6',type:'Entrée-coucher',q:'Titirou',loyer:15000,av:3,km:1.4,verif:6,scout:'Ismaël',owner:'M. Kora',douche:'interne',wc:false,compteur:true,eau:'SONEB',meuble:false,ventilo:false,cour:true,coloc:false,note:4.0,avis:2},
+  {id:'r7',type:'Entrée-coucher',q:'Kpébié',loyer:13000,av:3,km:1.3,verif:1,scout:'Rachid',owner:'Mme Yarou',douche:'interne',wc:false,compteur:true,eau:'Forage',meuble:false,ventilo:true,cour:true,coloc:false,note:4.3,avis:7},
+  {id:'r8',type:'Chambre-salon',q:'Ganon',loyer:16000,av:2,km:2.1,verif:4,scout:'Rachid',owner:'M. Bani',douche:'interne',wc:true,compteur:false,eau:'SONEB',meuble:false,ventilo:true,cour:true,coloc:true,note:4.1,avis:3},
+  {id:'r9',type:'Studio meublé',q:'Kpébié',loyer:30000,av:3,km:1.2,verif:2,scout:'Rachid',owner:'Mme Yarou',douche:'interne',wc:true,compteur:true,eau:'SONEB',meuble:true,ventilo:true,cour:false,coloc:true,note:4.8,avis:9},
+  {id:'r10',type:'Entrée-coucher',q:'Madina',loyer:9000,av:2,km:2.8,verif:7,scout:'Nafissatou',owner:'M. Chabi',douche:'commune',wc:false,compteur:false,eau:'Puits',meuble:false,ventilo:false,cour:true,coloc:false,note:3.6,avis:2},
+  {id:'r11',type:'Chambre-salon',q:'Albarika',loyer:17000,av:3,km:2.4,verif:2,scout:'Ismaël',owner:'Mme Sanni',douche:'interne',wc:true,compteur:true,eau:'Forage',meuble:false,ventilo:true,cour:true,coloc:true,note:4.2,avis:4},
+  {id:'r12',type:'Entrée-coucher',q:'Ladjifarani',loyer:11000,av:3,km:3.5,verif:3,scout:'Rachid',owner:'M. Orou',douche:'interne',wc:false,compteur:true,eau:'Forage',meuble:false,ventilo:true,cour:true,coloc:false,note:3.9,avis:3}
+];
+var SLOTS = [
+  {fr:'Lundi 23 nov.',en:'Mon 23 Nov',hf:'10 h',he:'10 am'},{fr:'Lundi 23 nov.',en:'Mon 23 Nov',hf:'16 h',he:'4 pm'},
+  {fr:'Mardi 24 nov.',en:'Tue 24 Nov',hf:'9 h',he:'9 am'},{fr:'Mercredi 25 nov.',en:'Wed 25 Nov',hf:'15 h',he:'3 pm'},
+  {fr:'Jeudi 26 nov.',en:'Thu 26 Nov',hf:'11 h',he:'11 am'},{fr:'Samedi 28 nov.',en:'Sat 28 Nov',hf:'10 h',he:'10 am'}
+];
+function slotTxt(s){ return L(s.fr+' · '+s.hf, s.en+' · '+s.he); }
+var FEE_STUDENT = 5000, FEE_LANDLORD = 3000, SCOUT_PAY = 2000;
+
+/* ---------- Helpers ---------- */
+function fmt(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, LANG==='en' ? ',' : ' '); }
+function F(n){ return fmt(n)+' F'; }
+function km(x){ return LANG==='en' ? String(x) : String(x).replace('.',','); }
+function dec(x){ return LANG==='en' ? String(x) : String(x).replace('.',','); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function byId(id){ for(var i=0;i<ROOMS.length;i++){ if(ROOMS[i].id===id) return ROOMS[i]; } return null; }
+function verifLabel(d){ return d===0 ? L("Vérifiée aujourd'hui",'Checked today') : d===1 ? L('Vérifiée hier','Checked yesterday') : L('Vérifiée il y a '+d+' j','Checked '+d+' days ago'); }
+function verifTag(d){ return d<=2 ? 'tag-vert' : d<=5 ? 'tag-ambre' : 'tag-gris'; }
+function transport(r){
+  if(r.km<=1.2) return {cost:0, label:L('À pied, '+Math.round(r.km*13)+' min','On foot, '+Math.round(r.km*13)+' min')};
+  var fare = r.km<=3 ? 150 : 200;
+  return {cost: fare*2*22, label:L('Zém, ~'+Math.max(5,Math.round(r.km*3.2))+' min · '+fare+' F le trajet','Moto-taxi, ~'+Math.max(5,Math.round(r.km*3.2))+' min · '+fare+' F a ride')};
+}
+function realCost(r){ return r.loyer + transport(r).cost; }
+function trust(r){
+  var fresh = r.verif<=1?30 : r.verif<=3?25 : r.verif<=5?18 : 10;
+  var legal = r.av<=3 ? 25 : 0;
+  var scout = 14 + (r.compteur?3:0) + (r.douche==='interne'?3:0);
+  var avis = Math.round(15 * Math.min(1, (r.note/5) * Math.min(1, r.avis/5 + .4)));
+  var charges = (r.compteur?6:2) + (r.eau==='SONEB'||r.eau==='Forage'?4:2);
+  var parts = [
+    {k:L('Fraîcheur de la disponibilité','How recently availability was checked'), v:fresh, max:30},
+    {k:L('Avance conforme à la loi (≤ 3 mois)','Legal advance (3 months max)'), v:legal, max:25},
+    {k:L('Vérification scout sur place','On-site scout check'), v:scout, max:20},
+    {k:L('Avis d’anciens locataires vérifiés','Verified past-tenant ratings'), v:avis, max:15},
+    {k:L('Transparence des charges','Clear utility costs'), v:charges, max:10}
+  ];
+  var total = 0; parts.forEach(function(p){ total += p.v; });
+  return {total:total, parts:parts};
+}
+function hashStr(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
+
+var ICON = {
+  check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>',
+  cross:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  heart:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z" fill="none" stroke="#16211C" stroke-width="2" stroke-linejoin="round"/></svg>',
+  pin:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+  left:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16211C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  right:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16211C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
+  close:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16211C" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  bell:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  shield:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>'
+};
+
+function sceneSvg(r, kind){
+  var t = TINT[r.type];
+  var k = kind || 'room';
+  if(k==='facade') return '<svg class="scene" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="200" fill="#C9D9E6"/><rect y="120" width="300" height="80" fill="#B4462A"/><rect x="40" y="60" width="220" height="90" fill="#EFE7DA"/><rect x="40" y="52" width="220" height="10" fill="#7A6B5A"/><rect x="70" y="90" width="34" height="60" fill="#5B4636"/><rect x="140" y="84" width="40" height="30" fill="#7FA3B8"/><rect x="200" y="84" width="40" height="30" fill="#7FA3B8"/><text x="150" y="78" font-family="Permanent Marker, cursive" font-size="13" fill="#B4462A" text-anchor="middle">À LOUER</text></svg>';
+  if(k==='douche') return '<svg class="scene" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="200" fill="#DCE6EC"/><g fill="#C5D4DD">'+Array.apply(null,Array(40)).map(function(_,i){return '<rect x="'+((i%8)*38+2)+'" y="'+(Math.floor(i/8)*38+2)+'" width="34" height="34"/>';}).join('')+'</g><rect x="140" y="30" width="8" height="60" fill="#7D8A92"/><rect x="120" y="26" width="48" height="10" rx="5" fill="#7D8A92"/><rect x="60" y="160" width="180" height="40" fill="#9FB3BF"/></svg>';
+  if(k==='compteur') return '<svg class="scene" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="200" fill="#EEE8DD"/><rect x="105" y="45" width="90" height="110" rx="8" fill="#F8F8F5" stroke="#8A8F8C" stroke-width="3"/><rect x="120" y="65" width="60" height="22" fill="#25302A"/><text x="150" y="81" font-family="monospace" font-size="13" fill="#9CE3B6" text-anchor="middle">01284</text><circle cx="150" cy="120" r="12" fill="#D9DCD8"/></svg>';
+  if(k==='cour') return '<svg class="scene" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="200" fill="#CFE0EA"/><rect y="110" width="300" height="90" fill="#C9734F"/><circle cx="70" cy="80" r="40" fill="#5E8A54"/><rect x="66" y="100" width="8" height="40" fill="#6B4E36"/><rect x="170" y="70" width="110" height="70" fill="#EFE7DA"/><rect x="190" y="95" width="22" height="45" fill="#5B4636"/></svg>';
+  if(k==='rue') return '<svg class="scene" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="200" fill="#D6E4EC"/><path d="M0 200 L120 110 L180 110 L300 200 Z" fill="#B85A37"/><rect x="0" y="80" width="110" height="60" fill="#E9DFCF"/><rect x="190" y="70" width="110" height="70" fill="#E3D6C2"/><circle cx="160" cy="150" r="7" fill="#F5C518"/><rect x="154" y="156" width="12" height="16" fill="#16211C"/></svg>';
+  return '<svg class="scene" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="200" fill="'+t+'"/><rect y="150" width="300" height="50" fill="#B9A58C"/><rect x="185" y="40" width="70" height="55" fill="#A9C7D8" stroke="#F6F2EA" stroke-width="5"/><rect x="30" y="112" width="130" height="44" rx="6" fill="#F4F1EA"/><rect x="30" y="100" width="34" height="20" rx="5" fill="#E3DCCF"/><rect x="30" y="150" width="130" height="10" fill="#7A6050"/>'+(r.ventilo?'<g transform="translate(250 125)"><circle r="16" fill="none" stroke="#5E6964" stroke-width="3"/><path d="M0-14v28M-14 0h28" stroke="#5E6964" stroke-width="3"/><rect x="-2" y="16" width="4" height="22" fill="#5E6964"/></g>':'')+'</svg>';
+}
+
+/* ---------- State ---------- */
+var S = {
+  f:{max:25000, quartiers:[], types:[], douche:false, compteur:false, meuble:false, coloc:false, fresh:false},
+  sort:'confiance', view:'liste', lite:false, favs:[],
+  angle:0, viewerTab:'3d', booking:null,
+  my:[
+    {id:'m1',name:'Entrée-coucher',n:1,q:'Banikanni',loyer:12000,status:'libre',conf:2,vues:31,visites:3},
+    {id:'m2',name:'Entrée-coucher',n:2,q:'Banikanni',loyer:12000,status:'louee',conf:0,vues:0,visites:0},
+    {id:'m3',name:'Chambre-salon',n:0,q:'Banikanni',loyer:18000,status:'libre',conf:5,vues:17,visites:2}
+  ],
+  pub:{type:'Entrée-coucher',q:'Banikanni',loyer:'',av:'3',step:'form'},
+  missions:[
+    {id:'s1',fr:'Titirou, rue du marché',en:'Titirou, market street',owner:'Mme Bio',type:'Chambre-salon',done:[]},
+    {id:'s2',fr:'Kpébié, derrière la pharmacie',en:'Kpébié, behind the pharmacy',owner:'M. Bani',type:'Entrée-coucher',done:[]},
+    {id:'s3',fr:'Ganon, près de l’école primaire',en:'Ganon, near the primary school',owner:'Mme Sanni',type:'Studio meublé',done:['photos','loyer']}
+  ],
+  earned:24000
+};
+function myName(m){ return tn(m.name)+(m.n?' n°'+m.n:''); }
+var CHECKLIST = [
+  {k:'photos',fr:'6 photos datées',en:'6 dated photos'},{k:'v360',fr:'Prise de vue 360°',en:'360° capture'},
+  {k:'eau',fr:'Eau testée au robinet',en:'Water tested at the tap'},{k:'courant',fr:'Compteur et prises testés',en:'Meter and sockets tested'},
+  {k:'douche',fr:'Douche et WC vus',en:'Shower and toilet seen'},{k:'loyer',fr:'Loyer confirmé par écrit',en:'Rent confirmed in writing'},
+  {k:'avance',fr:'Avance ≤ 3 mois confirmée',en:'Advance of 3 months max confirmed'},{k:'dispo',fr:'Libre à la date annoncée',en:'Free on the stated date'}
+];
+try{ var sv = JSON.parse(localStorage.getItem('dispo-favs')||'[]'); if(Array.isArray(sv)) S.favs = sv; }catch(e){}
+try{ S.lite = localStorage.getItem('dispo-lite')==='1'; }catch(e){}
+function saveFavs(){ try{ localStorage.setItem('dispo-favs', JSON.stringify(S.favs)); }catch(e){} }
+function isFav(id){ return S.favs.indexOf(id)>=0; }
+
+/* ---------- Filtering ---------- */
+function filtered(){
+  var f=S.f;
+  var list = ROOMS.filter(function(r){
+    if(r.loyer>f.max) return false;
+    if(f.quartiers.length && f.quartiers.indexOf(r.q)<0) return false;
+    if(f.types.length && f.types.indexOf(r.type)<0) return false;
+    if(f.douche && r.douche!=='interne') return false;
+    if(f.compteur && !r.compteur) return false;
+    if(f.meuble && !r.meuble) return false;
+    if(f.coloc && !r.coloc) return false;
+    if(f.fresh && r.verif>2) return false;
+    return true;
+  });
+  var key = S.sort;
+  list.sort(function(a,b){
+    if(key==='prix') return a.loyer-b.loyer;
+    if(key==='reel') return realCost(a)-realCost(b);
+    if(key==='distance') return a.km-b.km;
+    return trust(b).total-trust(a).total;
+  });
+  return list;
+}
+
+/* ---------- Components ---------- */
+function favBtn(r, cls){
+  return '<button class="'+cls+'" data-act="fav" data-id="'+r.id+'" aria-pressed="'+isFav(r.id)+'" aria-label="'+(isFav(r.id)?L('Retirer des favoris','Remove from favourites'):L('Ajouter aux favoris','Add to favourites'))+'">'+ICON.heart+'</button>';
+}
+function roomCard(r){
+  var t = trust(r);
+  return '<article class="card room-card">'+
+    '<div class="thumb" style="background:'+TINT[r.type]+'">'+sceneSvg(r)+
+      '<span class="tag '+verifTag(r.verif)+'">'+ICON.check+' '+verifLabel(r.verif)+'</span>'+favBtn(r,'fav')+
+    '</div>'+
+    '<a class="room-body" href="#chambre-'+r.id+'" style="text-decoration:none;color:inherit">'+
+      '<div class="top-row"><h3>'+tn(r.type)+'</h3><span class="price num">'+F(r.loyer)+'</span></div>'+
+      '<div class="meta">'+r.q+' · '+L(km(r.km)+' km du campus', km(r.km)+' km from campus')+(r.coloc?L(' · coloc possible',' · sharing OK'):'')+'</div>'+
+      '<div class="meta">'+L('Coût réel ≈ ','Real cost ≈ ')+'<b class="num" style="color:var(--ink)">'+F(realCost(r))+'</b>'+L('/mois avec transport','/month with transport')+'</div>'+
+      '<div class="foot"><span class="score"><i aria-hidden="true"></i>'+L('Indice confiance ','Trust score ')+t.total+'/100</span><span>'+L('Avance '+r.av+' mois','Advance '+r.av+' mo')+'</span></div>'+
+    '</a></article>';
+}
+function chipGroup(name, values, selected, label){
+  return '<div class="chips">'+values.map(function(v){
+    return '<button class="chip" data-act="toggle-'+name+'" data-v="'+esc(v)+'" aria-pressed="'+(selected.indexOf(v)>=0)+'">'+esc(label?label(v):v)+'</button>';
+  }).join('')+'</div>';
+}
+
+/* ---------- Chrome ---------- */
+function renderChrome(){
+  document.documentElement.lang = LANG;
+  document.title = 'Dispo Parakou';
+  document.getElementById('demo-banner').innerHTML = L('Prototype de démonstration : <strong>annonces, noms, numéros et paiements fictifs</strong>. Aucun argent n’est débité.','Demo prototype: <strong>listings, names, numbers and payments are fictional</strong>. No money is charged.');
+  document.getElementById('logo').setAttribute('aria-label', L('Dispo, accueil','Dispo, home'));
+  document.getElementById('mainnav').setAttribute('aria-label', L('Navigation principale','Main navigation'));
+  document.getElementById('mainnav').innerHTML =
+    '<a href="#chercher" data-nav="chercher">'+L('Trouver une chambre','Find a room')+'</a>'+
+    '<a href="#proprietaires" data-nav="proprietaires">'+L('Propriétaires','Landlords')+'</a>'+
+    '<a href="#scouts" data-nav="scouts">'+L('Devenir scout','Become a scout')+'</a>'+
+    '<a href="#modele" data-nav="modele">'+L('Notre modèle','Business model')+'</a>';
+  document.getElementById('lite-label').textContent = L('Données légères','Low data');
+  document.getElementById('lang-en').setAttribute('aria-pressed', String(LANG==='en'));
+  document.getElementById('lang-fr').setAttribute('aria-pressed', String(LANG==='fr'));
+  document.getElementById('foot').innerHTML = '<div><strong style="color:var(--ink)">Dispo</strong> · '+L('chambres étudiantes vérifiées à Parakou · projet étudiant, prototype 2026','verified student rooms in Parakou · student project, 2026 prototype')+'</div><div>'+L('Avance sur loyer plafonnée à 3 mois : loi n°2018-12 sur le bail à usage d’habitation.','Rent advance capped at 3 months: Benin law no. 2018-12 on residential leases.')+'</div>';
+}
+
+/* ---------- Views ---------- */
+function viewHome(){
+  var feat = ROOMS.slice().sort(function(a,b){return trust(b).total-trust(a).total;}).slice(0,4);
+  var r4 = byId('r4'); var t4 = trust(r4);
+  var budgets = [12000,15000,20000,25000,35000];
+  return ''+
+  '<section class="hero"><div class="wrap hero-grid">'+
+    '<div>'+
+      '<div class="eyebrow">'+L('Parakou · rentrée universitaire','Parakou · new academic year')+'</div>'+
+      '<h1 style="margin-top:12px">'+L('Ta chambre près du campus. <em>Vérifiée, libre, sans démarcheur.</em>','A room near campus. <em>Checked, available, no middleman.</em>')+'</h1>'+
+      '<p class="lead">'+L('Chaque chambre a été visitée par un scout Dispo cette semaine. Tu vois le loyer, l’avance et le coût réel avant de te déplacer.','A Dispo scout visited every room this week. You see the rent, the advance and the real monthly cost before you leave home.')+'</p>'+
+      '<form class="card searchbox" id="home-search">'+
+        '<div class="field"><label for="hs-q">'+L('Quartier','Neighbourhood')+'</label><select id="hs-q"><option value="">'+L('Tous les quartiers','All neighbourhoods')+'</option>'+QUARTIERS.map(function(q){return '<option value="'+q.id+'">'+q.id+'</option>';}).join('')+'</select></div>'+
+        '<div class="field"><label for="hs-t">'+L('Type','Type')+'</label><select id="hs-t"><option value="">'+L('Tous les types','All types')+'</option>'+TYPES.map(function(t){return '<option value="'+t+'">'+tn(t)+'</option>';}).join('')+'</select></div>'+
+        '<div class="field"><label for="hs-b">'+L('Budget max','Max budget')+'</label><select id="hs-b">'+budgets.map(function(b){return '<option value="'+b+'"'+(b===20000?' selected':'')+'>'+F(b)+'</option>';}).join('')+'</select></div>'+
+        '<button class="btn btn-lat" type="submit">'+L('Chercher','Search')+'</button>'+
+      '</form>'+
+    '</div>'+
+    '<div class="wall heavy" aria-hidden="true">'+
+      '<div class="sign"><div class="a">À LOUER</div><div class="p">97 ·· ·· ··<br>'+L('Voir démarcheur','Ask the middleman')+'</div></div>'+
+      '<div class="strike"></div>'+
+      '<div class="float">'+
+        '<div class="row"><span class="tag tag-vert">'+ICON.check+' '+verifLabel(r4.verif)+'</span><span class="muted" style="font-size:13px">'+r4.q+'</span></div>'+
+        '<div class="row" style="margin-top:8px"><h4>'+tn(r4.type)+'</h4><span class="price num">'+F(r4.loyer)+'</span></div>'+
+        '<div class="trust-mini"><span class="ring" style="--v:'+t4.total+'"><b>'+t4.total+'</b></span><span>'+L('Indice confiance · avance 3 mois · douche et WC internes','Trust score · 3-month advance · private shower and toilet')+'</span></div>'+
+      '</div>'+
+    '</div>'+
+  '</div>'+
+  '<div class="wrap"><div class="hero-facts">'+
+    '<div class="card fact"><div class="big num">'+fmt(13500)+'–'+F(22500)+'</div><p>'+L('ce que coûte souvent la recherche avec un démarcheur (visites + commission)','what a search with a middleman often costs (viewing fees + commission)')+'</p></div>'+
+    '<div class="card fact"><div class="big num">'+F(5000)+'</div><p>'+L('un seul frais avec Dispo, payé seulement quand tu réserves','one fee with Dispo, paid only when you book')+'</p></div>'+
+    '<div class="card fact"><div class="big num">'+L('7 jours','7 days')+'</div><p>'+L('au-delà, une annonce non reconfirmée disparaît des résultats','after that, a listing that is not reconfirmed disappears from results')+'</p></div>'+
+    '<div class="card fact"><div class="big num">'+L('≤ 3 mois','≤ 3 months')+'</div><p>'+L('d’avance : la loi n°2018-12, appliquée à chaque annonce','of advance rent: law no. 2018-12, applied to every listing')+'</p></div>'+
+  '</div></div></section>'+
+
+  '<section class="block" style="padding-top:30px"><div class="wrap">'+
+    '<div class="section-head"><div><div class="eyebrow">'+L('Comment ça marche','How it works')+'</div><h2 style="margin-top:8px">'+L('Du téléphone à la clé, en quatre étapes','From your phone to the key, in four steps')+'</h2></div></div>'+
+    '<div class="steps">'+
+      '<div class="card step"><div class="n">1</div><h3>'+L('Filtre','Filter')+'</h3><p>'+L('Budget, quartier, douche interne, compteur individuel. Le coût réel inclut le transport vers le campus.','Budget, neighbourhood, private shower, own electricity meter. The real cost includes transport to campus.')+'</p></div>'+
+      '<div class="card step"><div class="n">2</div><h3>'+L('Visite en 3D','3D tour')+'</h3><p>'+L('Fais le tour de la chambre depuis ton téléphone, même avec peu de données mobiles.','Look around the room from your phone, even on a small data plan.')+'</p></div>'+
+      '<div class="card step"><div class="n">3</div><h3>'+L('Réserve','Book')+'</h3><p>'+L('Choisis un créneau et paie 5 000 F par MTN MoMo ou Moov Money. La chambre est bloquée 48 h.','Pick a time and pay 5,000 F with MTN MoMo or Moov Money. The room is held for you for 48 hours.')+'</p></div>'+
+      '<div class="card step"><div class="n">4</div><h3>'+L('Visite garantie','Guaranteed viewing')+'</h3><p>'+L('Si la chambre ne correspond pas à l’annonce, tes 5 000 F te sont rendus.','If the room does not match the listing, you get your 5,000 F back.')+'</p></div>'+
+    '</div>'+
+  '</div></section>'+
+
+  '<section class="block" style="padding-top:0"><div class="wrap">'+
+    '<div class="section-head"><div><div class="eyebrow">'+L('Les mieux notées cette semaine','Top rated this week')+'</div><h2 style="margin-top:8px">'+L('Chambres disponibles maintenant','Rooms available now')+'</h2></div><a class="btn btn-ghost" href="#chercher">'+L('Voir les '+ROOMS.length+' chambres','See all '+ROOMS.length+' rooms')+'</a></div>'+
+    '<div class="grid-rooms">'+feat.map(roomCard).join('')+'</div>'+
+  '</div></section>'+
+
+  '<section class="block" style="padding-top:0"><div class="wrap"><div class="card cta-band">'+
+    '<div><div class="eyebrow">'+L('Propriétaire à Parakou ?','Landlord in Parakou?')+'</div><h2 style="margin-top:8px;font-size:28px">'+L('Ta chambre louée plus vite, à des étudiants qui l’ont déjà vue.','Rent your room faster, to students who have already seen it.')+'</h2><p class="muted" style="margin-top:8px">'+L('3 000 F par chambre, valable jusqu’à la location. Mise à jour par simple SMS.','3,000 F per room, valid until it is rented. Update it with a simple text message.')+'</p></div>'+
+    '<a class="btn btn-ink" href="#proprietaires">'+L('Publier une chambre','List a room')+'</a>'+
+  '</div></div></section>';
+}
+
+function viewSearch(){
+  var list = filtered();
+  var f = S.f;
+  var n = list.length;
+  var filtersHtml = '<aside class="card filters" aria-label="'+L('Filtres','Filters')+'">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center"><h3>'+L('Filtres','Filters')+'</h3><button class="btn btn-ghost" style="min-height:36px;padding:0 10px;font-size:13px" data-act="reset">'+L('Réinitialiser','Reset')+'</button></div>'+
+    '<div class="fgroup"><label class="lbl" for="f-max">'+L('Loyer max : ','Max rent: ')+'<span class="num" id="f-max-v">'+F(f.max)+'</span></label><input type="range" id="f-max" min="8000" max="35000" step="1000" value="'+f.max+'"></div>'+
+    '<div class="fgroup"><span class="lbl">'+L('Quartier','Neighbourhood')+'</span>'+chipGroup('q', QUARTIERS.map(function(q){return q.id;}), f.quartiers)+'</div>'+
+    '<div class="fgroup"><span class="lbl">'+L('Type','Type')+'</span>'+chipGroup('t', TYPES, f.types, tn)+'</div>'+
+    '<div class="fgroup"><span class="lbl">'+L('Exigences','Must have')+'</span>'+
+      '<label class="check"><input type="checkbox" id="f-douche" '+(f.douche?'checked':'')+'> '+L('Douche interne','Private shower')+'</label>'+
+      '<label class="check"><input type="checkbox" id="f-compteur" '+(f.compteur?'checked':'')+'> '+L('Compteur individuel','Own electricity meter')+'</label>'+
+      '<label class="check"><input type="checkbox" id="f-meuble" '+(f.meuble?'checked':'')+'> '+L('Meublé','Furnished')+'</label>'+
+      '<label class="check"><input type="checkbox" id="f-coloc" '+(f.coloc?'checked':'')+'> '+L('Colocation possible','Room sharing allowed')+'</label>'+
+      '<label class="check"><input type="checkbox" id="f-fresh" '+(f.fresh?'checked':'')+'> '+L('Vérifiée il y a 2 jours max','Checked in the last 2 days')+'</label>'+
+    '</div></aside>';
+  var body;
+  if(!n){
+    body = '<div class="card empty"><h3>'+L('Aucune chambre pour ces critères','No room matches these filters')+'</h3><p class="muted" style="margin-top:8px">'+L('Augmente le budget ou retire un quartier. Tu peux aussi créer une alerte : on te prévient dès qu’une chambre correspond.','Raise your budget or remove a neighbourhood. You can also set an alert: we tell you as soon as a room matches.')+'</p><div style="margin-top:14px"><button class="btn btn-lat" data-act="alert">'+ICON.bell+' '+L('Créer une alerte','Set an alert')+'</button></div></div>';
+  } else if(S.view==='carte'){
+    body = mapView(list);
+  } else {
+    body = '<div class="grid-rooms">'+list.map(roomCard).join('')+'</div>';
+  }
+  var title = LANG==='en' ? (n+' room'+(n>1?'s':'')+' available') : (n+' chambre'+(n>1?'s':'')+' disponible'+(n>1?'s':''));
+  return '<div class="wrap"><div class="search-layout">'+filtersHtml+
+    '<div>'+
+      '<div class="results-head"><h1 class="num">'+title+'</h1>'+
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+
+          '<label class="sr" for="sort">'+L('Trier','Sort')+'</label><select id="sort" style="height:42px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:#fff">'+
+            [['confiance',L('Indice confiance','Trust score')],['prix',L('Loyer le plus bas','Lowest rent')],['reel',L('Coût réel le plus bas','Lowest real cost')],['distance',L('Plus près du campus','Closest to campus')]].map(function(o){return '<option value="'+o[0]+'"'+(S.sort===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+
+          '</select>'+
+          '<div class="seg" role="group" aria-label="'+L('Affichage','View')+'"><button data-act="view" data-v="liste" aria-pressed="'+(S.view==='liste')+'">'+L('Liste','List')+'</button><button data-act="view" data-v="carte" aria-pressed="'+(S.view==='carte')+'">'+L('Carte','Map')+'</button></div>'+
+        '</div></div>'+
+      '<div class="alert-strip"><p><strong>'+L('Rien ne te plaît ?','Nothing you like?')+'</strong> '+L('Reçois un message WhatsApp dès qu’une chambre correspond à ton budget.','Get a WhatsApp message as soon as a room fits your budget.')+'</p><button class="btn btn-ghost" data-act="alert">'+ICON.bell+' '+L('Créer une alerte','Set an alert')+'</button></div>'+
+      body+
+    '</div></div></div>';
+}
+
+function qPos(q){
+  var Q = null; QUARTIERS.forEach(function(x){ if(x.id===q) Q=x; });
+  var a = Q.ang*Math.PI/180, d = Q.km*88;
+  return {x: 380 + Math.cos(a)*d, y: 250 + Math.sin(a)*d*0.82};
+}
+function mapView(list){
+  var rings = [1,2,3].map(function(k){ return '<ellipse cx="380" cy="250" rx="'+(k*88)+'" ry="'+(k*88*0.82)+'" fill="none" stroke="#C9D0C6" stroke-dasharray="4 6"/><text x="'+(380+k*88-4)+'" y="246" font-size="11" fill="#6A756F" text-anchor="end" font-family="Atkinson Hyperlegible, sans-serif">'+k+' km</text>'; }).join('');
+  var labels = QUARTIERS.map(function(q){ var p=qPos(q.id); return '<text x="'+p.x.toFixed(0)+'" y="'+(p.y+30).toFixed(0)+'" font-size="12.5" font-weight="700" fill="#4A5650" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif">'+q.id+'</text>'; }).join('');
+  var counter = {};
+  var pins = list.map(function(r){
+    var p=qPos(r.q); var n = counter[r.q]||0; counter[r.q]=n+1;
+    var x = p.x + (n%3-1)*30, y = p.y - Math.floor(n/3)*30;
+    var col = r.verif<=2 ? '#16704D' : r.verif<=5 ? '#8A5B00' : '#6A756F';
+    return '<a class="pin" href="#chambre-'+r.id+'" aria-label="'+tn(r.type)+', '+r.q+', '+fmt(r.loyer)+' F"><circle class="halo" cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="22" fill="'+col+'" opacity=".18"/><rect x="'+(x-27).toFixed(0)+'" y="'+(y-13).toFixed(0)+'" width="54" height="24" rx="12" fill="'+col+'"/><text x="'+x.toFixed(0)+'" y="'+(y+4).toFixed(0)+'" font-size="12" font-weight="700" fill="#fff" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif">'+Math.round(r.loyer/1000)+'k F</text></a>';
+  }).join('');
+  return '<div class="card map-wrap"><svg viewBox="0 0 760 500" role="img" aria-label="'+L('Plan schématique des chambres autour du campus','Schematic map of rooms around campus')+'">'+
+    '<rect width="760" height="500" rx="12" fill="#F6F4EE"/>'+
+    '<path d="M0 330 C 180 300, 300 360, 760 300" stroke="#E2C9B9" stroke-width="16" fill="none"/>'+
+    '<path d="M390 0 C 370 160, 410 330, 380 500" stroke="#E2C9B9" stroke-width="12" fill="none"/>'+
+    rings+
+    '<g><rect x="330" y="232" width="100" height="36" rx="8" fill="#16211C"/><text x="380" y="255" font-size="13" font-weight="700" fill="#fff" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif">'+L('Campus UP','UP campus')+'</text></g>'+
+    labels+pins+
+  '</svg><div class="map-legend"><span><b style="color:#16704D">●</b> '+L('vérifiée il y a 2 j max','checked in the last 2 days')+'</span><span><b style="color:#8A5B00">●</b> '+L('3 à 5 j','3 to 5 days')+'</span><span><b style="color:#6A756F">●</b> '+L('6 à 7 j','6 to 7 days')+'</span><span>'+L('Plan schématique, distances indicatives (démo)','Schematic map, approximate distances (demo)')+'</span></div></div>';
+}
+
+/* 3D room viewer */
+function wallSvg(r, side){
+  var base = TINT[r.type];
+  var common = '<rect width="560" height="340" fill="'+base+'"/><rect y="300" width="560" height="40" fill="#CFC3B2"/><rect y="296" width="560" height="6" fill="#A08D78"/>';
+  var c = '';
+  if(side===0){
+    c = '<rect x="300" y="60" width="170" height="120" fill="#A9C7D8" stroke="#F6F2EA" stroke-width="10"/><line x1="385" y1="60" x2="385" y2="180" stroke="#F6F2EA" stroke-width="6"/><rect x="40" y="200" width="230" height="80" rx="8" fill="#F4F1EA"/><rect x="40" y="185" width="60" height="30" rx="8" fill="#E3DCCF"/><rect x="40" y="276" width="230" height="24" fill="#7A6050"/><rect x="40" y="150" width="12" height="150" fill="#7A6050"/>';
+  } else if(side===1){
+    c = '<rect x="80" y="70" width="120" height="230" fill="#6B4E36"/><circle cx="185" cy="190" r="6" fill="#E0C27A"/>'+(r.compteur?'<rect x="330" y="110" width="70" height="90" rx="6" fill="#F8F8F5" stroke="#8A8F8C" stroke-width="3"/><rect x="342" y="126" width="46" height="18" fill="#25302A"/>':'<rect x="330" y="140" width="40" height="28" rx="4" fill="#ECE8E0" stroke="#8A8F8C" stroke-width="2"/>')+'<rect x="440" y="210" width="26" height="18" rx="3" fill="#F8F8F5" stroke="#8A8F8C" stroke-width="2"/>';
+  } else if(side===2){
+    if(r.douche==='interne'){
+      var tiles=''; for(var i=0;i<6;i++){ for(var j=0;j<7;j++){ tiles+='<rect x="'+(300+i*36)+'" y="'+(50+j*36)+'" width="33" height="33" fill="#D7E3EA"/>'; } }
+      c = '<rect x="296" y="46" width="222" height="254" fill="#BFD0DA"/>'+tiles+'<rect x="400" y="70" width="8" height="60" fill="#7D8A92"/><rect x="380" y="66" width="48" height="10" rx="5" fill="#7D8A92"/>'+(r.wc?'<rect x="90" y="220" width="60" height="70" rx="20" fill="#F8F8F5" stroke="#B8BDB9" stroke-width="3"/>':'')+'<rect x="60" y="80" width="140" height="90" fill="#EDE6D9" stroke="#C9BBA6" stroke-width="3"/>';
+    } else {
+      c = '<rect x="60" y="80" width="140" height="90" fill="#EDE6D9" stroke="#C9BBA6" stroke-width="3"/><rect x="300" y="70" width="170" height="230" fill="#5E4A3A"/><text x="385" y="190" font-size="20" fill="#F3EEE6" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif">'+L('vers la cour','to the yard')+'</text>';
+    }
+  } else {
+    c = '<rect x="80" y="200" width="180" height="16" fill="#8C6B52"/><rect x="92" y="214" width="10" height="86" fill="#8C6B52"/><rect x="238" y="214" width="10" height="86" fill="#8C6B52"/><rect x="120" y="160" width="60" height="40" rx="4" fill="#F3EEE6"/>'+(r.ventilo?'<g transform="translate(420 160)"><circle r="44" fill="none" stroke="#5E6964" stroke-width="5"/><path d="M0-40v80M-40 0h80" stroke="#5E6964" stroke-width="5"/><rect x="-4" y="44" width="8" height="96" fill="#5E6964"/></g>':'')+(r.meuble?'<rect x="320" y="100" width="40" height="200" fill="#9A7A5E"/>':'');
+  }
+  return '<svg viewBox="0 0 560 340" aria-hidden="true">'+common+c+'</svg>';
+}
+function hotspots(r){
+  return [
+    {side:1, x:56, y:36, ok:r.compteur, t: r.compteur ? L('Compteur individuel vérifié','Own meter checked') : L('Compteur partagé','Shared meter')},
+    {side:2, x:50, y:22, ok:r.douche==='interne', t: r.douche==='interne' ? L('Douche interne','Private shower')+(r.wc?L(' + WC',' + toilet'):'') : L('Douche commune dans la cour','Shared shower in the yard')},
+    {side:0, x:58, y:16, ok:true, t: L('Fenêtre côté cour','Window on the yard')},
+    {side:3, x:62, y:28, ok:true, t: r.ventilo ? L('Ventilateur fourni','Fan included') : L('Prise pour ventilateur','Socket for a fan')}
+  ];
+}
+function roomT(a){ return 'translateZ(250px) rotateY('+a+'deg)'; }
+function wallNo(){ return (((Math.round(-S.angle/90)%4)+4)%4+1); }
+function viewer3d(r){
+  var faces = [0,1,2,3].map(function(i){
+    var hs = hotspots(r).filter(function(h){return h.side===i;}).map(function(h){
+      return '<span class="hot" style="left:'+h.x+'%;top:'+h.y+'%"><span style="color:'+(h.ok?'#16704D':'#8A5B00')+'">'+(h.ok?ICON.check:ICON.cross)+'</span>'+h.t+'</span>';
+    }).join('');
+    return '<div class="face wallface" style="transform:rotateY('+(i*90)+'deg) translateZ(-280px)">'+wallSvg(r,i)+hs+'</div>';
+  }).join('');
+  var floor = '<div class="face floor" style="transform:rotateX(90deg) translateZ(-170px);background:repeating-linear-gradient(0deg,#BBA88F 0 1px,#CDBCA4 1px 70px),#CDBCA4"></div>';
+  var ceil = '<div class="face ceil" style="transform:rotateX(-90deg) translateZ(-170px);background:#F2EEE6"></div>';
+  return '<div class="scene3d" id="scene3d" tabindex="0" role="group" aria-label="'+L('Visite 3D de la chambre : glisser ou utiliser les flèches pour tourner','3D room tour: drag or use the arrow keys to turn')+'">'+
+    '<div class="room3d" id="room3d" style="transform:'+roomT(S.angle)+'">'+faces+floor+ceil+'</div>'+
+    '<div class="compass" id="compass">'+L('Mur ','Wall ')+wallNo()+' / 4</div>'+
+    '<div class="rot-ctrl"><button data-act="rot" data-v="-90" aria-label="'+L('Tourner à gauche','Turn left')+'">'+ICON.left+'</button><button data-act="rot" data-v="90" aria-label="'+L('Tourner à droite','Turn right')+'">'+ICON.right+'</button></div>'+
+  '</div>';
+}
+
+function viewDetail(id){
+  var r = byId(id);
+  if(!r) return '<div class="wrap" style="padding:60px 20px"><h1>'+L('Chambre introuvable','Room not found')+'</h1><p style="margin-top:10px"><a href="#chercher">'+L('Retour à la recherche','Back to search')+'</a></p></div>';
+  var t = trust(r), tr = transport(r);
+  var demarcheur = 3*3500 + r.loyer/2;
+  var avanceMontant = r.loyer*r.av;
+  var equip = [
+    [r.douche==='interne',L('Douche interne','Private shower')],[r.wc,L('WC interne','Private toilet')],[r.compteur,L('Compteur électrique individuel','Own electricity meter')],
+    [true,L('Eau : ','Water: ')+eau(r.eau)],[r.ventilo,L('Ventilateur','Fan')],[r.meuble,L('Meublé','Furnished')],[r.cour,L('Cour fermée','Enclosed yard')],[r.coloc,L('Colocation acceptée','Sharing allowed')]
+  ];
+  var photos = [['room',L('Chambre','Room')],['douche',r.douche==='interne'?L('Douche','Shower'):L('Douche commune','Shared shower')],['compteur',L('Compteur','Meter')],['facade',L('Façade','Front')],['cour',L('Cour','Yard')],['rue',L('Rue d’accès','Access street')]];
+  var colocHtml = r.coloc ? '<div class="card panel"><h3>'+L('À deux, ça coûte combien ?','What does it cost for two?')+'</h3><div class="kv"><span>'+L('Loyer par personne','Rent per person')+'</span><b class="num">'+F(r.loyer/2)+'</b></div><div class="kv"><span>'+L('Avance par personne ('+r.av+' mois)','Advance per person ('+r.av+' months)')+'</span><b class="num">'+F(avanceMontant/2)+'</b></div><p class="legal" style="margin-top:8px">'+L('Le propriétaire accepte deux locataires. Dispo peut te proposer un colocataire du même campus.','The landlord accepts two tenants. Dispo can suggest a roommate from the same campus.')+'</p></div>' : '';
+  var title = LANG==='en' ? tn(r.type)+' in '+r.q : r.type+' à '+r.q;
+  return '<div class="wrap">'+
+    '<div class="crumbs"><a href="#chercher">'+L('Chambres','Rooms')+'</a> / '+r.q+' / '+tn(r.type)+'</div>'+
+    '<div class="detail">'+
+      '<div style="display:flex;flex-direction:column;gap:16px">'+
+        '<div class="card viewer">'+
+          '<div class="viewer-tabs"><div class="seg" role="group" aria-label="'+L('Mode de visite','Tour mode')+'"><button data-act="vtab" data-v="3d" aria-pressed="'+(S.viewerTab==='3d')+'">'+L('Visite 3D','3D tour')+'</button><button data-act="vtab" data-v="photos" aria-pressed="'+(S.viewerTab==='photos')+'">'+L('Photos du scout','Scout photos')+'</button></div><span class="hint">'+(S.viewerTab==='3d'?L('Glisse pour tourner','Drag to turn'):L('Prises le '+(22-r.verif)+' nov. par '+r.scout,'Taken on '+(22-r.verif)+' Nov by '+r.scout))+'</span></div>'+
+          (S.lite ? '<div class="panel"><p class="notice warn">'+L('Mode données légères : la visite 3D et les photos sont masquées. Désactive-le en haut à droite pour les voir.','Low data mode: the 3D tour and photos are hidden. Turn it off at the top right to see them.')+'</p></div>' :
+            (S.viewerTab==='3d' ? viewer3d(r) : '<div class="photos">'+photos.map(function(p){return '<div class="photo" style="background:'+TINT[r.type]+'">'+sceneSvg(r,p[0])+'<span>'+p[1]+'</span></div>';}).join('')+'</div>'))+
+        '</div>'+
+        '<div class="card panel"><h3>'+L('Vérifié sur place par '+r.scout+', scout Dispo','Checked on site by '+r.scout+', Dispo scout')+'</h3><div class="equip">'+equip.map(function(e){return '<div style="color:'+(e[0]?'var(--ink)':'var(--ink-2)')+'"><span style="color:'+(e[0]?'#16704D':'#9AA39E')+'">'+(e[0]?ICON.check:ICON.cross)+'</span>'+e[1]+'</div>';}).join('')+'</div></div>'+
+        '<div class="card panel"><h3>'+L('Ton trajet vers le campus','Your trip to campus')+'</h3><div class="kv"><span>'+L('Distance','Distance')+'</span><b class="num">'+km(r.km)+' km</b></div><div class="kv"><span>'+L('Mode','Mode')+'</span><b>'+tr.label+'</b></div><div class="kv"><span>'+L('Transport estimé par mois (22 jours de cours)','Estimated transport per month (22 class days)')+'</span><b class="num">'+F(tr.cost)+'</b></div></div>'+
+      '</div>'+
+      '<div class="info">'+
+        '<div class="head"><span class="tag '+verifTag(r.verif)+'">'+ICON.check+' '+verifLabel(r.verif)+'</span><h1 style="margin-top:10px">'+title+'</h1><p class="meta">'+ICON.pin+' '+r.q+' · '+L(km(r.km)+' km du campus',km(r.km)+' km from campus')+' · '+L('propriétaire : ','landlord: ')+own(r.owner)+'</p></div>'+
+        '<div class="price-row"><span class="p num">'+F(r.loyer)+'</span><span class="muted">'+L('par mois','per month')+'</span><span class="tag tag-lat">'+L('Coût réel ≈ ','Real cost ≈ ')+F(realCost(r))+'</span></div>'+
+        '<div class="card panel"><div class="trust"><div class="ring-lg" style="--v:'+t.total+'"><b>'+t.total+'</b></div><div><h3 style="margin:0 0 4px">'+L('Indice confiance Dispo','Dispo trust score')+'</h3><p class="legal">'+L('Calculé sur 100 à partir de 5 critères vérifiables.','Scored out of 100 from 5 checkable criteria.')+'</p></div></div>'+
+          '<div class="bars" style="margin-top:12px">'+t.parts.map(function(p){return '<div class="bar"><span>'+p.k+'</span><span class="num">'+p.v+' / '+p.max+'</span><div class="track"><i style="width:'+Math.round(p.v/p.max*100)+'%"></i></div></div>';}).join('')+'</div>'+
+          '<p class="legal" style="margin-top:10px">'+L('Note des anciens locataires : '+dec(r.note)+' / 5 sur '+r.avis+' avis vérifiés (démo).','Past-tenant rating: '+dec(r.note)+' / 5 from '+r.avis+' verified reviews (demo).')+'</p></div>'+
+        '<div class="card panel"><h3>'+L('Ce que tu paies pour entrer','What you pay to move in')+'</h3>'+
+          '<div class="kv"><span>'+L('Avance demandée ('+r.av+' mois)','Advance requested ('+r.av+' months)')+'</span><b class="num">'+F(avanceMontant)+'</b></div>'+
+          '<div class="kv"><span>'+L('Frais de réservation Dispo','Dispo booking fee')+'</span><b class="num">'+F(FEE_STUDENT)+'</b></div>'+
+          '<div class="compare" style="margin-top:12px"><div class="old"><small>'+L('Recherche avec un démarcheur','Search with a middleman')+'</small><div class="v num">≈ '+F(demarcheur)+'</div><small>'+L('3 visites à ~3 500 F + ½ mois de loyer','3 viewings at ~3,500 F + half a month of rent')+'</small></div><div class="new"><small>'+L('Recherche avec Dispo','Search with Dispo')+'</small><div class="v num">'+F(FEE_STUDENT)+'</div><small>'+L('remboursés si l’annonce est fausse','refunded if the listing is wrong')+'</small></div></div>'+
+          '<p class="legal" style="margin-top:10px">'+ICON.shield+' '+L('Avance conforme : la loi n°2018-12 limite l’avance sur loyer à 3 mois.','Legal advance: Benin law no. 2018-12 caps advance rent at 3 months.')+'</p>'+
+        '</div>'+
+        colocHtml+
+        '<div class="card sticky-cta"><div><b>'+L('Visite garantie','Guaranteed viewing')+'</b><div class="legal">'+L('La chambre est bloquée 48 h après réservation.','The room is held for 48 hours after booking.')+'</div></div><div style="display:flex;gap:8px">'+favBtn(r,'btn btn-ghost')+'<button class="btn btn-lat" data-act="book" data-id="'+r.id+'">'+L('Réserver une visite','Book a viewing')+'</button></div></div>'+
+      '</div>'+
+    '</div></div>';
+}
+
+function pubCheck(){
+  var p = S.pub;
+  var loyerNum = parseInt(p.loyer,10);
+  var sim = ROOMS.filter(function(r){return r.type===p.type && r.q===p.q;});
+  if(!sim.length) sim = ROOMS.filter(function(r){return r.type===p.type;});
+  var avg = sim.reduce(function(s,r){return s+r.loyer;},0)/sim.length;
+  var avNum = parseInt(p.av,10);
+  var legalMsg = avNum>3 ? '<div class="notice err"><b>'+L('Avance de '+avNum+' mois refusée.','A '+avNum+'-month advance is refused.')+'</b> '+L('La loi n°2018-12 limite l’avance à 3 mois. Dispo ne publie que des annonces conformes.','Law no. 2018-12 caps the advance at 3 months. Dispo only publishes legal listings.')+'</div>' : '<div class="notice ok">'+L('Avance de '+avNum+' mois : conforme à la loi n°2018-12.','A '+avNum+'-month advance complies with law no. 2018-12.')+'</div>';
+  var priceMsg = (!isNaN(loyerNum) && loyerNum>0) ? (loyerNum > avg*1.2 ? '<div class="notice warn">'+L('Ton loyer est '+Math.round((loyerNum/avg-1)*100)+' % au-dessus des chambres similaires ('+F(avg)+'). Elle risque de rester vide plus longtemps.','Your rent is '+Math.round((loyerNum/avg-1)*100)+'% above similar rooms ('+F(avg)+'). It may stay empty longer.')+'</div>' : '<div class="notice ok">'+L('Loyer cohérent avec les chambres similaires du quartier ('+F(avg)+' en moyenne).','Rent in line with similar rooms nearby ('+F(avg)+' on average).')+'</div>') : '<div class="notice">'+L('Loyer moyen des chambres similaires : ','Average rent for similar rooms: ')+'<b class="num">'+F(avg)+'</b>.</div>';
+  return {legalMsg:legalMsg, priceMsg:priceMsg, canPay: avNum<=3 && !isNaN(loyerNum) && loyerNum>=3000};
+}
+
+function viewLandlord(){
+  var libres = S.my.filter(function(m){return m.status==='libre';}).length;
+  var vues = 0, visites = 0; S.my.forEach(function(m){ vues+=m.vues; visites+=m.visites; });
+  var rows = S.my.map(function(m){
+    var st = m.status==='libre' ? '<span class="tag tag-vert">'+L('Disponible','Available')+'</span>' : m.status==='louee' ? '<span class="tag tag-gris">'+L('Louée','Rented')+'</span>' : '<span class="tag tag-ambre">'+L('Vérification en cours','Check in progress')+'</span>';
+    var conf = m.status==='libre' ? (m.conf>=5 ? '<span class="tag tag-ambre">'+L('À reconfirmer dans '+(7-m.conf)+' j','Reconfirm within '+(7-m.conf)+' days')+'</span>' : '<span class="muted" style="font-size:13px">'+L('Confirmée il y a '+m.conf+' j','Confirmed '+m.conf+' days ago')+'</span>') : m.status==='verif' ? '<span class="muted" style="font-size:13px">'+L('Scout prévu jeudi à 10 h','Scout visit on Thursday at 10 am')+'</span>' : '<span class="muted" style="font-size:13px">'+L('Louée via Dispo','Rented through Dispo')+'</span>';
+    var acts = m.status==='libre' ? '<button class="btn btn-ghost" data-act="my-conf" data-id="'+m.id+'">'+L('Toujours libre','Still free')+'</button><button class="btn btn-ghost" data-act="my-loue" data-id="'+m.id+'">'+L('Elle est louée','It is rented')+'</button>' : m.status==='louee' ? '<button class="btn btn-ghost" data-act="my-libre" data-id="'+m.id+'">'+L('Elle se libère','It is free again')+'</button>' : '';
+    return '<div class="card myroom"><div><h4>'+esc(myName(m))+' · '+esc(m.q)+'</h4><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">'+st+conf+'<span class="muted num" style="font-size:13px">'+F(m.loyer)+L('/mois','/month')+'</span></div></div><div class="acts">'+acts+'</div></div>';
+  }).join('');
+  var p = S.pub;
+  var pc = pubCheck();
+  var pubForm = p.step==='done' ? '<div class="notice ok"><b>'+L('Paiement de 3 000 F reçu (démo).','3,000 F payment received (demo).')+'</b> '+L('Un scout t’appelle sous 48 h pour la visite de vérification. Ta chambre apparaît dans « Mes chambres ».','A scout will call you within 48 hours to check the room. It now appears in “My rooms”.')+'</div><button class="btn btn-ghost" data-act="pub-new" style="margin-top:10px">'+L('Publier une autre chambre','List another room')+'</button>' :
+    '<form id="pub-form" class="form-grid">'+
+      '<div class="field"><label for="p-type">'+L('Type','Type')+'</label><select id="p-type">'+TYPES.map(function(t){return '<option value="'+t+'"'+(p.type===t?' selected':'')+'>'+tn(t)+'</option>';}).join('')+'</select></div>'+
+      '<div class="field"><label for="p-q">'+L('Quartier','Neighbourhood')+'</label><select id="p-q">'+QUARTIERS.map(function(q){return '<option value="'+q.id+'"'+(p.q===q.id?' selected':'')+'>'+q.id+'</option>';}).join('')+'</select></div>'+
+      '<div class="field"><label for="p-loyer">'+L('Loyer mensuel (F CFA)','Monthly rent (CFA F)')+'</label><input type="number" id="p-loyer" inputmode="numeric" min="3000" step="500" placeholder="'+L('ex. 15000','e.g. 15000')+'" value="'+esc(p.loyer)+'"></div>'+
+      '<div class="field"><label for="p-av">'+L('Avance demandée','Advance requested')+'</label><select id="p-av">'+[1,2,3,4,5,6].map(function(n){return '<option value="'+n+'"'+(String(n)===p.av?' selected':'')+'>'+n+' '+L('mois',n>1?'months':'month')+'</option>';}).join('')+'</select></div>'+
+      '<div class="full" style="display:flex;flex-direction:column;gap:8px"><div id="p-legal">'+pc.legalMsg+'</div><div id="p-price">'+pc.priceMsg+'</div></div>'+
+      '<div class="full"><button class="btn btn-lat" id="p-submit" type="submit" style="width:100%"'+(pc.canPay?'':' disabled')+'>'+L('Payer 3 000 F et publier','Pay 3,000 F and publish')+'</button></div>'+
+    '</form>';
+  return '<section class="page-hero"><div class="wrap"><div class="eyebrow">'+L('Espace propriétaire','Landlord space')+'</div><h1 style="margin-top:10px">'+L('Moins de mois vides, des locataires qui ont déjà vu la chambre.','Fewer empty months, tenants who have already seen the room.')+'</h1><p>'+L('Tu paies 3 000 F par chambre, une seule fois jusqu’à la location. Pas de commission, pas de démarcheur à payer, et ta chambre est présentée telle qu’elle est.','You pay 3,000 F per room, once, until it is rented. No commission, no middleman to pay, and your room is shown as it really is.')+'</p></div></section>'+
+    '<div class="wrap"><div class="two">'+
+      '<div style="display:flex;flex-direction:column;gap:14px">'+
+        '<div class="tiles"><div class="card tile"><div class="big num">'+libres+'</div><p>'+L('chambres en ligne','rooms online')+'</p></div><div class="card tile"><div class="big num">'+vues+'</div><p>'+L('vues cette semaine','views this week')+'</p></div><div class="card tile"><div class="big num">'+visites+'</div><p>'+L('visites réservées','viewings booked')+'</p></div></div>'+
+        '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;gap:10px;flex-wrap:wrap"><h2 style="font-size:24px">'+L('Mes chambres · M. Gounou','My rooms · Mr Gounou')+'</h2><span class="muted" style="font-size:13px">'+L('Sans reconfirmation, une annonce est masquée après 7 jours','Without reconfirmation, a listing is hidden after 7 days')+'</span></div>'+
+        rows+
+        '<div class="card panel" style="margin-top:6px"><h3>'+L('Publier une nouvelle chambre','List a new room')+'</h3>'+pubForm+'</div>'+
+      '</div>'+
+      '<div style="display:flex;flex-direction:column;gap:14px">'+
+        '<div class="card panel"><h3>'+L('Pas de smartphone ? Un SMS suffit.','No smartphone? A text message is enough.')+'</h3><p class="muted" style="font-size:15px;margin-bottom:12px">'+L('Le propriétaire met à jour ses chambres par SMS, sans application ni internet.','Landlords update their rooms by text message, with no app and no internet.')+'</p>'+
+          '<div class="sms" aria-label="'+L('Exemple de conversation SMS','Example text conversation')+'"><div class="lbl">'+L('Numéro court Dispo (démo)','Dispo short code (demo)')+'</div><div class="b me">LIBRE 2</div><div class="b them">'+L('Merci M. Gounou. Entrée-coucher n°2 est de nouveau en ligne sur Dispo.','Thank you Mr Gounou. Single room no. 2 is back online on Dispo.')+'</div><div class="b me">LOUE 1</div><div class="b them">'+L('Entrée-coucher n°1 est retirée des recherches. Bonne location !','Single room no. 1 is removed from search. Enjoy the new tenancy!')+'</div><div class="b them">'+L('Rappel : confirmez votre Chambre-salon. Répondez OUI si elle est toujours libre.','Reminder: please confirm your Room + lounge. Reply OUI if it is still free.')+'</div><div class="b me">OUI</div></div>'+
+          '<p class="legal" style="margin-top:10px">'+L('Les commandes restent en français, la langue des propriétaires.','Commands stay in French, the language landlords use.')+'</p></div>'+
+        '<div class="card panel"><h3>'+L('Ce que tu gagnes','What you gain')+'</h3><div class="kv"><span>'+L('Un mois vide d’une chambre à 12 000 F','One empty month for a 12,000 F room')+'</span><b class="num">−'+F(12000)+'</b></div><div class="kv"><span>'+L('Publication Dispo','Dispo listing')+'</span><b class="num">'+F(3000)+'</b></div><div class="kv"><span>'+L('Commission démarcheur','Middleman commission')+'</span><b>0 F</b></div><p class="legal" style="margin-top:8px">'+L('Si Dispo te fait gagner une seule semaine de location, la publication est remboursée.','If Dispo saves you a single week of vacancy, the listing has paid for itself.')+'</p></div>'+
+      '</div>'+
+    '</div></div>';
+}
+
+function viewScouts(){
+  var cards = S.missions.map(function(m){
+    var n = m.done.length, tot = CHECKLIST.length, complete = n===tot;
+    return '<div class="card mission"><div class="row"><div><h3 style="font-size:17px">'+esc(tn(m.type))+' · '+esc(L(m.fr,m.en))+'</h3><p class="muted" style="font-size:14px">'+L('Propriétaire : ','Landlord: ')+esc(own(m.owner))+'</p></div>'+(complete?'<span class="tag tag-vert">'+ICON.check+' '+L('Validée','Done')+' · +'+F(SCOUT_PAY)+'</span>':'<span class="tag tag-ambre">'+n+' / '+tot+' '+L('points','checks')+'</span>')+'</div>'+
+      '<div class="meter" aria-hidden="true"><i style="width:'+Math.round(n/tot*100)+'%"></i></div>'+
+      '<div class="cl">'+CHECKLIST.map(function(c){var on=m.done.indexOf(c.k)>=0; return '<label class="check"><input type="checkbox" data-act="cl" data-m="'+m.id+'" data-k="'+c.k+'"'+(on?' checked':'')+(complete?' disabled':'')+'> '+L(c.fr,c.en)+'</label>';}).join('')+'</div></div>';
+  }).join('');
+  return '<section class="page-hero"><div class="wrap"><div class="eyebrow">'+L('Réseau de scouts','Scout network')+'</div><h1 style="margin-top:10px">'+L('Tu connais ton quartier ? Gagne '+F(SCOUT_PAY)+' par chambre vérifiée.','Know your neighbourhood? Earn '+F(SCOUT_PAY)+' per room you check.')+'</h1><p>'+L('Les scouts sont des étudiants et d’anciens démarcheurs. Ils visitent, photographient et vérifient chaque chambre avec la même liste de contrôle. Leur travail rend les annonces fiables.','Scouts are students and former middlemen. They visit, photograph and check every room against the same checklist. Their work is what makes listings reliable.')+'</p></div></section>'+
+    '<div class="wrap"><div class="two">'+
+      '<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2 style="font-size:24px">'+L('Missions du jour · Ismaël','Today’s missions · Ismaël')+'</h2><span class="muted" style="font-size:13px">'+L('Coche les points pour valider','Tick every check to complete a mission')+'</span></div>'+cards+'</div>'+
+      '<div style="display:flex;flex-direction:column;gap:14px">'+
+        '<div class="card panel"><h3>'+L('Gains ce mois-ci','Earnings this month')+'</h3><div style="font-family:var(--font-display);font-weight:800;font-size:40px" class="num" id="earned">'+F(S.earned)+'</div><p class="legal">'+L('Payés chaque vendredi par Mobile Money (démo).','Paid every Friday by Mobile Money (demo).')+'</p></div>'+
+        '<div class="card panel"><h3>'+L('Pourquoi une liste de contrôle','Why a checklist')+'</h3><p class="muted" style="font-size:15px">'+L('La même liste pour chaque chambre permet de comparer. Un point non vérifié baisse l’indice confiance de l’annonce. Un scout dont les annonces sont signalées fausses perd ses missions.','The same checklist for every room makes rooms comparable. Any unchecked item lowers the listing’s trust score. A scout whose listings are reported as false loses their missions.')+'</p></div>'+
+        '<div class="card panel"><h3>'+L('Devenir scout','Become a scout')+'</h3><form id="scout-form" style="display:flex;flex-direction:column;gap:10px"><div class="field"><label for="sc-name">'+L('Prénom','First name')+'</label><input type="text" id="sc-name" autocomplete="given-name"></div><div class="field"><label for="sc-q">'+L('Quartier que tu connais','Neighbourhood you know')+'</label><select id="sc-q">'+QUARTIERS.map(function(q){return '<option>'+q.id+'</option>';}).join('')+'</select></div><button class="btn btn-ink" type="submit">'+L('Envoyer ma candidature','Send my application')+'</button><div id="sc-msg"></div></form></div>'+
+      '</div>'+
+    '</div></div>';
+}
+
+function viewModel(){
+  function row(a,b,c){ return '<tr><td>'+a+'</td><td class="r num">'+b+'</td>'+(c!==undefined?'<td class="r num">'+c+'</td>':'')+'</tr>'; }
+  var M = L(' M F',' M F');
+  return '<section class="page-hero"><div class="wrap"><div class="eyebrow">'+L('Pour le jury · modèle économique','For the jury · business model')+'</div><h1 style="margin-top:10px">'+L('Une place de marché locale, rentable dès 320 locations par an.','A local marketplace that breaks even at 320 rentals a year.')+'</h1><p>'+L('Dispo remplace l’information opaque du démarcheur par des annonces vérifiées. Les deux côtés paient un petit frais fixe, au moment où ils obtiennent de la valeur.','Dispo replaces the middleman’s hidden information with verified listings. Both sides pay a small fixed fee at the moment they get value.')+'</p></div></section>'+
+  '<div class="wrap" style="padding:24px 20px 70px;display:flex;flex-direction:column;gap:18px">'+
+    '<div class="hero-facts" style="margin-top:0">'+
+      '<div class="card fact"><div class="big num">'+F(8000)+'</div><p>'+L('revenu par location : 3 000 F propriétaire + 5 000 F étudiant','revenue per rental: 3,000 F landlord + 5,000 F student')+'</p></div>'+
+      '<div class="card fact"><div class="big num">'+F(5625)+'</div><p>'+L('contribution par location après scout et frais Mobile Money','contribution per rental after scout and Mobile Money fees')+'</p></div>'+
+      '<div class="card fact"><div class="big num">≈ 320</div><p>'+L('locations par an pour couvrir 1,8 M F de coûts fixes','rentals a year to cover 1.8 M F of fixed costs')+'</p></div>'+
+      '<div class="card fact"><div class="big num">'+fmt(1650)+'</div><p>'+L('locations visées en année 3, soit 15 % du marché de Parakou','rentals targeted in year 3, 15% of the Parakou market')+'</p></div>'+
+    '</div>'+
+    '<div class="model-grid">'+
+      '<div class="card panel"><h3>'+L('Revenu et coûts par location','Revenue and costs per rental')+'</h3><div class="tbl"><table class="t"><thead><tr><th>'+L('Poste','Item')+'</th><th class="r">F CFA</th></tr></thead><tbody>'+
+        row(L('Publication propriétaire','Landlord listing'),fmt(3000))+row(L('Réservation étudiant','Student booking'),fmt(5000))+row(L('Vérification scout','Scout check'),'−'+fmt(2000))+row(L('Frais Mobile Money et support','Mobile Money fees and support'),'−'+fmt(375))+row('<b>'+L('Contribution','Contribution')+'</b>','<b>'+fmt(5625)+'</b>')+
+      '</tbody></table></div></div>'+
+      '<div class="card panel"><h3>'+L('Taille du marché','Market size')+'</h3><div class="tbl"><table class="t"><thead><tr><th>'+L('Niveau','Level')+'</th><th class="r">'+L('Locations/an','Rentals/year')+'</th><th class="r">'+L('Revenu/an','Revenue/year')+'</th></tr></thead><tbody>'+
+        row(L('TAM · UAC + Université de Parakou','TAM · UAC + University of Parakou'),fmt(44456),dec(355.6)+M)+row(L('SAM · Université de Parakou','SAM · University of Parakou'),fmt(11000),dec('88.0')+M)+row(L('SOM · année 3 (15 %)','SOM · year 3 (15%)'),fmt(1650),dec(13.2)+M)+
+      '</tbody></table></div><p class="legal" style="margin-top:8px">'+L('Hypothèses : la moitié des étudiants loue en privé et change de chambre une fois par an. Effectifs : 66 911 à l’UAC (2022-2023), environ 22 000 à Parakou (2016, à actualiser).','Assumptions: half of students rent privately and move once a year. Enrolment: 66,911 at UAC (2022–23), about 22,000 at Parakou (2016, to update).')+'</p></div>'+
+      '<div class="card panel"><h3>'+L('Économie unitaire','Unit economics')+'</h3><div class="tbl"><table class="t"><thead><tr><th>'+L('Côté','Side')+'</th><th class="r">'+L('LTV 3 ans','3-year LTV')+'</th><th class="r">CAC</th><th class="r">'+L('Ratio','Ratio')+'</th></tr></thead><tbody><tr><td>'+L('Étudiant','Student')+'</td><td class="r num">'+F(9250)+'</td><td class="r num">'+F(1500)+'</td><td class="r num">'+dec(6.2)+'</td></tr><tr><td>'+L('Chambre','Room')+'</td><td class="r num">'+F(3000)+'</td><td class="r num">'+F(1000)+'</td><td class="r num">'+dec('3.0')+'</td></tr></tbody></table></div><p class="legal" style="margin-top:8px">'+L('Retour sur investissement immédiat : Dispo est payé à chaque publication et réservation.','Immediate payback: Dispo is paid at every listing and every booking.')+'</p></div>'+
+      '<div class="card panel"><h3>'+L('Pourquoi on peut gagner','Why we can win')+'</h3><div class="kv"><span>'+L('Douleur payée en cash aujourd’hui','Pain already paid in cash')+'</span><b>'+L('visites + ½ loyer','viewings + ½ month rent')+'</b></div><div class="kv"><span>'+L('Concurrence locale','Local competition')+'</span><b>'+L('démarcheurs, groupes WhatsApp','middlemen, WhatsApp groups')+'</b></div><div class="kv"><span>'+L('Avantage défendable','Defensible edge')+'</span><b>'+L('chambres vérifiées + scouts','verified rooms + scouts')+'</b></div><div class="kv"><span>'+L('Partenaire possible','Possible partner')+'</span><b>Locapay (Cotonou)</b></div></div>'+
+    '</div>'+
+    '<div class="card panel"><h3 style="margin-bottom:22px">'+L('Feuille de route','Roadmap')+'</h3><div class="road">'+
+      '<div class="now"><h4>'+L('Semaines 1–2 · Entretiens','Weeks 1–2 · Interviews')+'</h4><p>'+L('10 étudiants, 5 propriétaires, 2 démarcheurs, 1 délégué étudiant à Parakou.','10 students, 5 landlords, 2 middlemen and 1 student representative in Parakou.')+'</p></div>'+
+      '<div><h4>'+L('Semaines 2–4 · Test concierge','Weeks 2–4 · Concierge test')+'</h4><p>'+L('20 chambres vérifiées publiées sur une chaîne WhatsApp, réservations à la main.','20 verified rooms posted on a WhatsApp channel, bookings handled by hand.')+'</p></div>'+
+      '<div><h4>'+L('Semaine 6 · Décision','Week 6 · Decision')+'</h4><p>'+L('On continue si 15 locations sont conclues et si 30 % des propriétaires paient.','Go ahead if 15 rentals are signed and 30% of landlords pay.')+'</p></div>'+
+      '<div><h4>'+L('Rentrée suivante · Application','Next academic year · App')+'</h4><p>'+L('Ce prototype en version réelle, paiement Mobile Money, SMS propriétaire, 3 scouts.','This prototype goes live with Mobile Money payment, landlord text updates and 3 scouts.')+'</p></div>'+
+    '</div></div>'+
+    '<div class="card panel"><h3>'+L('Sources','Sources')+'</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px">'+
+      '<li><a href="https://lanouvelletribune.info/2026/06/les-demarcheurs-au-benin-lart-invisible-de-connecter-les-hommes-et-les-affaires/">'+L('La Nouvelle Tribune : frais de visite et commission des démarcheurs (juin 2026)','La Nouvelle Tribune: middlemen’s viewing fees and commission (June 2026)')+'</a></li>'+
+      '<li><a href="https://lanouvelletribune.info/2026/07/benin-le-gouvernement-rappelle-la-limite-de-3-mois-de-caution-face-a-la-flambee-des-loyers/">'+L('La Nouvelle Tribune : rappel de la limite de 3 mois (juillet 2026)','La Nouvelle Tribune: government reminder of the 3-month cap (July 2026)')+'</a></li>'+
+      '<li><a href="https://www.labase-lextenso.fr/l-essentiel-droits-africains-des-affaires/2018-n10/benin-le-regime-juridique-du-bail-a-usage-d-habitation-domestique-DAA111s7">'+L('Loi n°2018-12 sur le bail à usage d’habitation','Law no. 2018-12 on residential leases')+'</a></li>'+
+      '<li><a href="https://www.hceres.fr/sites/default/files/media/publications/rapports_evaluations/pdf/D2025-EV-0990016Q-DEI-ETAB250024707-RD.pdf">'+L('HCERES : effectifs de l’Université d’Abomey-Calavi','HCERES: University of Abomey-Calavi enrolment')+'</a></li>'+
+      '<li><a href="https://www.diplomatie.gouv.fr/IMG/pdf/benin_fiche_curie_-_es_sept_2016__cle85f164.pdf">'+L('Fiche Curie Bénin 2016 : effectifs de l’Université de Parakou','Curie fact sheet Benin 2016: University of Parakou enrolment')+'</a></li>'+
+    '</ul></div>'+
+  '</div>';
+}
+
+/* ---------- Booking modal ---------- */
+function qrSvg(code){
+  var n=21, cell=6, h=hashStr(code), out='';
+  function rnd(){ h^=h<<13; h>>>=0; h^=h>>>17; h^=h<<5; h>>>=0; return h/4294967296; }
+  function finder(x,y){ return '<rect x="'+x*cell+'" y="'+y*cell+'" width="'+7*cell+'" height="'+7*cell+'" fill="#16211C"/><rect x="'+(x+1)*cell+'" y="'+(y+1)*cell+'" width="'+5*cell+'" height="'+5*cell+'" fill="#fff"/><rect x="'+(x+2)*cell+'" y="'+(y+2)*cell+'" width="'+3*cell+'" height="'+3*cell+'" fill="#16211C"/>'; }
+  for(var y=0;y<n;y++){ for(var x=0;x<n;x++){
+    var inF = (x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);
+    if(!inF && rnd()>.52) out+='<rect x="'+x*cell+'" y="'+y*cell+'" width="'+cell+'" height="'+cell+'" fill="#16211C"/>';
+  }}
+  return '<svg width="126" height="126" viewBox="0 0 126 126" role="img" aria-label="'+L('Code de visite ','Viewing code ')+code+'"><rect width="126" height="126" fill="#fff"/>'+out+finder(0,0)+finder(n-7,0)+finder(0,n-7)+'</svg>';
+}
+function modalBooking(){
+  var b = S.booking; var r = byId(b.id);
+  var steps = ['slot','pay','confirm','done'];
+  var idx = steps.indexOf(b.step);
+  var prog = '<div class="progress" aria-hidden="true">'+steps.map(function(s,i){return '<i class="'+(i<=idx?'on':'')+'"></i>';}).join('')+'</div>';
+  var body='';
+  if(b.step==='slot'){
+    body = '<p class="muted">'+tn(r.type)+', '+r.q+' · '+F(r.loyer)+L('/mois','/month')+'. '+L('Le propriétaire a confirmé ces créneaux.','The landlord has confirmed these times.')+'</p>'+
+      '<div class="slots">'+SLOTS.map(function(s,i){return '<button class="slot" data-act="slot" data-v="'+i+'" aria-pressed="'+(b.slot===i)+'">'+L(s.fr,s.en)+'<small>'+L(s.hf,s.he)+' · '+L('avec ','with ')+r.scout+'</small></button>';}).join('')+'</div>'+
+      '<button class="btn btn-ink" data-act="to-pay"'+(b.slot===null?' disabled':'')+'>'+L('Continuer','Continue')+'</button>';
+  } else if(b.step==='pay'){
+    body = '<div class="card panel" style="background:var(--chaux)"><div class="kv"><span>'+L('Visite','Viewing')+'</span><b>'+slotTxt(SLOTS[b.slot])+'</b></div><div class="kv"><span>'+L('Frais de réservation','Booking fee')+'</span><b class="num">'+F(FEE_STUDENT)+'</b></div><div class="kv"><span>'+L('Garantie','Guarantee')+'</span><b>'+L('remboursés si l’annonce est fausse','refunded if the listing is wrong')+'</b></div></div>'+
+      '<div class="fgroup"><span class="lbl" style="font-size:13px;font-weight:700;color:var(--ink-2)">'+L('Payer avec','Pay with')+'</span><div class="ops">'+
+        '<button class="op" data-act="op" data-v="MTN MoMo" aria-pressed="'+(b.op==='MTN MoMo')+'"><span class="dot" style="background:#F5C518;color:#1B1B1B">MTN</span>MTN MoMo</button>'+
+        '<button class="op" data-act="op" data-v="Moov Money" aria-pressed="'+(b.op==='Moov Money')+'"><span class="dot" style="background:#1F5FA8;color:#fff">M</span>Moov Money</button></div></div>'+
+      '<form id="pay-form" style="display:flex;flex-direction:column;gap:10px"><div class="field"><label for="pay-phone">'+L('Numéro Mobile Money (démo)','Mobile Money number (demo)')+'</label><input type="tel" id="pay-phone" inputmode="tel" placeholder="01 97 00 00 00" value="'+esc(b.phone)+'"></div><div id="pay-err"></div><button class="btn btn-lat" type="submit">'+L('Payer ','Pay ')+F(FEE_STUDENT)+'</button></form>';
+  } else if(b.step==='confirm'){
+    body = '<div class="phone-prompt"><div style="display:flex;align-items:center;gap:12px"><div class="spinner" aria-hidden="true"></div><b>'+L('En attente de validation sur ton téléphone','Waiting for approval on your phone')+'</b></div><p class="muted">'+L('Simulation : dans la version réelle, '+b.op+' t’envoie une demande de paiement de 5 000 F à valider avec ton code secret, sur ton téléphone uniquement.','Simulation: in the live version, '+b.op+' sends you a 5,000 F payment request that you approve with your PIN, on your phone only.')+'</p></div>'+
+      '<button class="btn btn-ink" data-act="validate">'+L('J’ai validé sur mon téléphone','I approved it on my phone')+'</button>';
+  } else {
+    body = '<div class="notice ok"><b>'+L('Visite réservée.','Viewing booked.')+'</b> '+L('La chambre est bloquée pour toi pendant 48 h.','The room is held for you for 48 hours.')+'</div>'+
+      '<div class="ticket">'+qrSvg(b.code)+'<div><div class="legal">'+L('Code de visite','Viewing code')+'</div><div class="code">'+b.code+'</div><div style="margin-top:6px;font-size:15px">'+slotTxt(SLOTS[b.slot])+'<br>'+tn(r.type)+', '+r.q+'</div><div class="legal" style="margin-top:6px">'+L('Montre ce code au propriétaire : il prouve que tu viens par Dispo.','Show this code to the landlord: it proves you came through Dispo.')+'</div></div></div>'+
+      '<div class="card panel"><div class="kv"><span>'+L('Propriétaire','Landlord')+'</span><b>'+own(r.owner)+'</b></div><div class="kv"><span>'+L('Téléphone','Phone')+'</span><b class="num">+229 01 96 ·· ·· 12</b></div><div class="kv"><span>'+L('Ton scout','Your scout')+'</span><b>'+r.scout+'</b></div><div class="kv"><span>'+L('Payé','Paid')+'</span><b>'+F(FEE_STUDENT)+' · '+b.op+'</b></div></div>'+
+      '<button class="btn btn-ink" data-act="close">'+L('Terminer','Done')+'</button>';
+  }
+  var titles = {slot:L('Choisis ton créneau','Pick a time'), pay:L('Réserve la chambre','Book the room'), confirm:L('Valide le paiement','Approve the payment'), done:L('C’est réservé','You’re booked')};
+  return '<div class="modal-bg" data-act="bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="modal-head"><div><div class="eyebrow">'+L('Étape '+(idx+1)+' sur 4','Step '+(idx+1)+' of 4')+'</div><h2 id="m-title" style="margin-top:6px">'+titles[b.step]+'</h2></div><button class="x" data-act="close" aria-label="'+L('Fermer','Close')+'">'+ICON.close+'</button></div>'+prog+body+'</div></div>';
+}
+function modalAlert(done){
+  var body = done ? '<div class="notice ok"><b>'+L('Alerte créée (démo).','Alert created (demo).')+'</b> '+L('Dans la version réelle, tu recevrais un message WhatsApp dès qu’une chambre vérifiée correspond.','In the live version, you would get a WhatsApp message as soon as a verified room matches.')+'</div><button class="btn btn-ink" data-act="close">'+L('Fermer','Close')+'</button>' :
+    '<form id="alert-form" style="display:flex;flex-direction:column;gap:12px">'+
+    '<div class="field"><label for="al-q">'+L('Quartier','Neighbourhood')+'</label><select id="al-q"><option value="">'+L('Peu importe','Any')+'</option>'+QUARTIERS.map(function(q){return '<option>'+q.id+'</option>';}).join('')+'</select></div>'+
+    '<div class="field"><label for="al-b">'+L('Budget max','Max budget')+'</label><select id="al-b">'+[12000,15000,20000,25000].map(function(v){return '<option'+(v===20000?' selected':'')+'>'+F(v)+'</option>';}).join('')+'</select></div>'+
+    '<div class="field"><label for="al-p">'+L('Ton numéro WhatsApp (démo)','Your WhatsApp number (demo)')+'</label><input type="tel" id="al-p" inputmode="tel" placeholder="01 97 00 00 00"></div>'+
+    '<div id="al-err"></div><button class="btn btn-lat" type="submit">'+ICON.bell+' '+L('Me prévenir','Notify me')+'</button></form>';
+  return '<div class="modal-bg" data-act="bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="modal-head"><div><div class="eyebrow">'+L('Alerte','Alert')+'</div><h2 id="m-title" style="margin-top:6px">'+L('Préviens-moi quand une chambre se libère','Tell me when a room becomes free')+'</h2></div><button class="x" data-act="close" aria-label="'+L('Fermer','Close')+'">'+ICON.close+'</button></div>'+body+'</div></div>';
+}
+var modalState = null;
+function openModal(kind){ modalState = kind; renderModal(); }
+function closeModal(){ modalState = null; S.booking = null; renderModal(); }
+function renderModal(){
+  var root = document.getElementById('modal-root');
+  if(!modalState){ root.innerHTML=''; return; }
+  root.innerHTML = modalState==='booking' ? modalBooking() : modalAlert(modalState==='alert-done');
+  var first = root.querySelector('.modal button, .modal input, .modal select');
+  if(first) first.focus();
+}
+function toast(msg){
+  var t = document.getElementById('toast-root');
+  t.innerHTML = '<div class="toast">'+esc(msg)+'</div>';
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ t.innerHTML=''; }, 2600);
+}
+
+/* ---------- Router ---------- */
+function route(){
+  var h = (location.hash||'').replace('#','') || 'accueil';
+  var app = document.getElementById('app');
+  var nav = h.indexOf('chambre-')===0 ? 'chercher' : h;
+  document.querySelectorAll('nav.main a').forEach(function(a){ if(a.getAttribute('data-nav')===nav) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  var html;
+  if(h==='chercher') html = viewSearch();
+  else if(h.indexOf('chambre-')===0) html = viewDetail(h.slice(8));
+  else if(h==='proprietaires') html = viewLandlord();
+  else if(h==='scouts') html = viewScouts();
+  else if(h==='modele') html = viewModel();
+  else html = viewHome();
+  app.innerHTML = html;
+  bindView();
+}
+var lastRoute = null;
+function go(){
+  var h = location.hash;
+  if(h!==lastRoute){ S.angle = 0; S.viewerTab='3d'; window.scrollTo(0,0); }
+  lastRoute = h;
+  route();
+}
+function rerender(){ var y = window.scrollY; route(); window.scrollTo(0,y); }
+
+/* ---------- Bindings ---------- */
+function bindView(){
+  var hs = document.getElementById('home-search');
+  if(hs) hs.addEventListener('submit', function(e){
+    e.preventDefault();
+    var q = document.getElementById('hs-q').value, t = document.getElementById('hs-t').value;
+    S.f.quartiers = q?[q]:[]; S.f.types = t?[t]:[]; S.f.max = parseInt(document.getElementById('hs-b').value,10);
+    location.hash = 'chercher';
+  });
+  var fmax = document.getElementById('f-max');
+  if(fmax){
+    fmax.addEventListener('input', function(){ document.getElementById('f-max-v').textContent = F(fmax.value); });
+    fmax.addEventListener('change', function(){ S.f.max = parseInt(fmax.value,10); rerender(); });
+    ['douche','compteur','meuble','coloc','fresh'].forEach(function(k){
+      var el = document.getElementById('f-'+k); el.addEventListener('change', function(){ S.f[k] = el.checked; rerender(); });
+    });
+    document.getElementById('sort').addEventListener('change', function(e){ S.sort = e.target.value; rerender(); });
+  }
+  var sc = document.getElementById('scene3d');
+  if(sc) bind3d(sc);
+  var pf = document.getElementById('pub-form');
+  if(pf){
+    ['p-type','p-q','p-av'].forEach(function(id){ document.getElementById(id).addEventListener('change', function(e){ var key={'p-type':'type','p-q':'q','p-av':'av'}[id]; S.pub.loyer = document.getElementById('p-loyer').value; S.pub[key]=e.target.value; rerender(); }); });
+    var pl = document.getElementById('p-loyer');
+    pl.addEventListener('input', function(){ S.pub.loyer = pl.value; var pc = pubCheck(); document.getElementById('p-price').innerHTML = pc.priceMsg; document.getElementById('p-submit').disabled = !pc.canPay; });
+    pf.addEventListener('submit', function(e){
+      e.preventDefault();
+      S.pub.loyer = document.getElementById('p-loyer').value;
+      var l = parseInt(S.pub.loyer,10), a = parseInt(S.pub.av,10);
+      if(isNaN(l) || l<3000 || a>3){ rerender(); return; }
+      S.my.push({id:'m'+(S.my.length+1), name:S.pub.type, n:0, q:S.pub.q, loyer:l, status:'verif', conf:0, vues:0, visites:0});
+      S.pub.step='done'; rerender(); toast(L('Chambre envoyée en vérification','Room sent for checking'));
+    });
+  }
+  var sf = document.getElementById('scout-form');
+  if(sf) sf.addEventListener('submit', function(e){
+    e.preventDefault();
+    var n = document.getElementById('sc-name').value.trim();
+    var msg = document.getElementById('sc-msg');
+    if(!n){ msg.innerHTML = '<div class="notice err">'+L('Indique ton prénom pour envoyer la candidature.','Enter your first name to send the application.')+'</div>'; return; }
+    var q = esc(document.getElementById('sc-q').value);
+    msg.innerHTML = '<div class="notice ok">'+L('Merci '+esc(n)+' (démo). Dans la version réelle, l’équipe Dispo t’appelle pour une formation d’une demi-journée à '+q+'.','Thank you '+esc(n)+' (demo). In the live version, the Dispo team calls you for a half-day training in '+q+'.')+'</div>';
+  });
+}
+
+function bind3d(sc){
+  var room = document.getElementById('room3d');
+  var dragging=false, startX=0, startA=0;
+  function apply(){ room.style.transform = roomT(S.angle); var c=document.getElementById('compass'); if(c) c.textContent=L('Mur ','Wall ')+wallNo()+' / 4'; }
+  sc.addEventListener('pointerdown', function(e){ if(e.target.closest('button')) return; dragging=true; startX=e.clientX; startA=S.angle; room.style.transition='none'; try{sc.setPointerCapture(e.pointerId);}catch(err){} });
+  sc.addEventListener('pointermove', function(e){ if(!dragging) return; S.angle = startA + (e.clientX-startX)*0.35; apply(); });
+  function end(){ dragging=false; }
+  sc.addEventListener('pointerup', end); sc.addEventListener('pointercancel', end);
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce){
+    room.style.transition='none';
+    var t0=null, a0=S.angle;
+    var tick = function(ts){
+      if(!document.body.contains(room)) return;
+      if(t0===null) t0=ts;
+      if(!dragging && ts-t0 < 3200){ S.angle = a0 - (ts-t0)/3200*40; apply(); requestAnimationFrame(tick); }
+    };
+    requestAnimationFrame(tick);
+  }
+}
+
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-act]');
+  if(!el) return;
+  var act = el.getAttribute('data-act'), v = el.getAttribute('data-v'), id = el.getAttribute('data-id');
+  if(act==='lang'){
+    if(v!==LANG){ LANG = v; try{ localStorage.setItem('dispo-lang', LANG); }catch(err){} renderChrome(); rerender(); if(modalState) renderModal(); toast(L('Langue : français','Language: English')); }
+    return;
+  }
+  if(act==='bg'){ if(e.target===el) closeModal(); return; }
+  if(act==='close'){ closeModal(); return; }
+  if(act==='fav'){
+    e.preventDefault();
+    var i = S.favs.indexOf(id); if(i>=0) S.favs.splice(i,1); else S.favs.push(id); saveFavs();
+    toast(i>=0 ? L('Retirée des favoris','Removed from favourites') : L('Ajoutée aux favoris','Added to favourites')); rerender(); return;
+  }
+  if(act==='toggle-q' || act==='toggle-t'){
+    var arr = act==='toggle-q' ? S.f.quartiers : S.f.types;
+    var j = arr.indexOf(v); if(j>=0) arr.splice(j,1); else arr.push(v); rerender(); return;
+  }
+  if(act==='reset'){ S.f = {max:35000, quartiers:[], types:[], douche:false, compteur:false, meuble:false, coloc:false, fresh:false}; rerender(); return; }
+  if(act==='view'){ S.view = v; rerender(); return; }
+  if(act==='vtab'){ S.viewerTab = v; rerender(); return; }
+  if(act==='rot'){ var room=document.getElementById('room3d'); if(room){ room.style.transition='transform .5s cubic-bezier(.3,.7,.2,1)'; S.angle = Math.round((S.angle - parseInt(v,10))/90)*90; room.style.transform=roomT(S.angle); var c=document.getElementById('compass'); if(c) c.textContent=L('Mur ','Wall ')+wallNo()+' / 4'; } return; }
+  if(act==='book'){ S.booking = {id:id, step:'slot', slot:null, op:'MTN MoMo', phone:'', code:''}; openModal('booking'); return; }
+  if(act==='slot'){ S.booking.slot = parseInt(v,10); renderModal(); return; }
+  if(act==='to-pay'){ if(S.booking.slot!==null){ S.booking.step='pay'; renderModal(); } return; }
+  if(act==='op'){ var ph=document.getElementById('pay-phone'); if(ph) S.booking.phone=ph.value; S.booking.op = v; renderModal(); return; }
+  if(act==='validate'){ S.booking.step='done'; S.booking.code = 'DSP-'+(1000+hashStr(S.booking.id+S.booking.slot+Date.now())%9000); renderModal(); return; }
+  if(act==='alert'){ openModal('alert'); return; }
+  if(act==='my-conf' || act==='my-loue' || act==='my-libre'){
+    S.my.forEach(function(m){ if(m.id===id){
+      if(act==='my-conf'){ m.conf=0; toast(myName(m)+L(' : disponibilité confirmée',': availability confirmed')); }
+      if(act==='my-loue'){ m.status='louee'; toast(myName(m)+L(' : retirée des recherches',': removed from search')); }
+      if(act==='my-libre'){ m.status='libre'; m.conf=0; toast(myName(m)+L(' : de nouveau en ligne',': back online')); }
+    }});
+    rerender(); return;
+  }
+  if(act==='pub-new'){ S.pub = {type:'Entrée-coucher',q:'Banikanni',loyer:'',av:'3',step:'form'}; rerender(); return; }
+});
+
+document.addEventListener('change', function(e){
+  var el = e.target;
+  if(el.getAttribute && el.getAttribute('data-act')==='cl'){
+    var m = null; S.missions.forEach(function(x){ if(x.id===el.getAttribute('data-m')) m=x; });
+    var k = el.getAttribute('data-k'); var i = m.done.indexOf(k);
+    if(el.checked && i<0) m.done.push(k); if(!el.checked && i>=0) m.done.splice(i,1);
+    if(m.done.length===CHECKLIST.length){ S.earned += SCOUT_PAY; toast(L('Mission validée : +','Mission complete: +')+F(SCOUT_PAY)); }
+    rerender();
+  }
+});
+
+document.addEventListener('submit', function(e){
+  if(e.target.id==='pay-form'){
+    e.preventDefault();
+    var p = document.getElementById('pay-phone').value.replace(/\s+/g,'');
+    S.booking.phone = document.getElementById('pay-phone').value;
+    if(!/^\+?\d{8,13}$/.test(p)){ document.getElementById('pay-err').innerHTML='<div class="notice err">'+L('Numéro invalide : saisis 8 à 10 chiffres, par exemple 01 97 00 00 00.','Invalid number: enter 8 to 10 digits, for example 01 97 00 00 00.')+'</div>'; return; }
+    S.booking.step='confirm'; renderModal();
+  }
+  if(e.target.id==='alert-form'){
+    e.preventDefault();
+    var a = document.getElementById('al-p').value.replace(/\s+/g,'');
+    if(!/^\+?\d{8,13}$/.test(a)){ document.getElementById('al-err').innerHTML='<div class="notice err">'+L('Saisis un numéro WhatsApp valide, par exemple 01 97 00 00 00.','Enter a valid WhatsApp number, for example 01 97 00 00 00.')+'</div>'; return; }
+    modalState='alert-done'; renderModal();
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape' && modalState) closeModal();
+  if(!modalState && (e.key==='ArrowLeft'||e.key==='ArrowRight') && document.activeElement && document.activeElement.id==='scene3d'){
+    var b = document.querySelector('[data-act="rot"][data-v="'+(e.key==='ArrowLeft'?'-90':'90')+'"]'); if(b) b.click();
+  }
+});
+
+var lite = document.getElementById('lite');
+function applyLite(){ document.body.classList.toggle('lite', S.lite); lite.setAttribute('aria-checked', String(S.lite)); }
+lite.addEventListener('click', function(){ S.lite = !S.lite; try{ localStorage.setItem('dispo-lite', S.lite?'1':'0'); }catch(e){} applyLite(); rerender(); toast(S.lite ? L('Mode données légères activé','Low data mode on') : L('Mode données légères désactivé','Low data mode off')); });
+applyLite();
+renderChrome();
+window.addEventListener('hashchange', go);
+go();
+})();
+</script>
+</body>
+</html>
