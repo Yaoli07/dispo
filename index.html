@@ -292,6 +292,39 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--ink-2);f
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:calc(100% - 32px)}
 
+/* ===== WOW layer ===== */
+@property --v{syntax:'<number>';inherits:false;initial-value:0}
+.wall svg.wallsvg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.wall .sign,.wall .strike,.wall .float{z-index:1}
+.wall .sign,.wall .float{transition:translate .25s ease-out}
+.sign .a span{display:inline-block;animation:paint .5s both}
+@keyframes paint{from{opacity:0;transform:translateY(10px) rotate(-6deg) scale(.8)}to{opacity:1;transform:none}}
+.float{overflow:visible}
+.stamp{position:absolute;top:-40px;right:-10px;border:4px solid var(--vert);color:var(--vert);background:rgba(255,255,255,.94);font-family:var(--font-display);font-weight:800;font-size:15px;letter-spacing:.12em;padding:5px 11px;border-radius:10px;transform:rotate(-12deg);animation:stamp .45s 2s both cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{opacity:0;transform:rotate(-12deg) scale(2.4)}to{opacity:1;transform:rotate(-12deg) scale(1)}}
+.live{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;font-size:14px;font-weight:700;color:var(--ink);margin:6px 0 14px}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--vert);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,112,77,.5)}70%{box-shadow:0 0 0 12px rgba(22,112,77,0)}100%{box-shadow:0 0 0 0 rgba(22,112,77,0)}}
+#app.enter{animation:viewIn .4s both cubic-bezier(.2,.8,.2,1)}
+@keyframes viewIn{from{opacity:.35;transform:translateY(14px)}to{opacity:1;transform:none}}
+.room-card{animation:cardIn .5s both cubic-bezier(.2,.8,.2,1);animation-delay:calc(var(--i,0) * 60ms);transform-style:preserve-3d;transition:transform .2s ease-out, box-shadow .2s}
+.room-card:hover{box-shadow:0 18px 40px -18px rgba(22,33,28,.35)}
+@keyframes cardIn{from{opacity:.2;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+.room-card .thumb svg{transition:transform .35s ease-out}
+.room-card:hover .thumb svg{transform:scale(1.06)}
+.ring,.ring-lg{animation:ringFill 1.3s .2s both cubic-bezier(.2,.8,.2,1)}
+@keyframes ringFill{from{--v:0}}
+.btn{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:ripple .6s ease-out forwards;pointer-events:none}
+.btn-ghost .ripple{background:rgba(22,33,28,.12)}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+.pin-g{animation:drop .5s both cubic-bezier(.2,1.4,.4,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:none}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+.ticket{animation:ticketIn .6s .1s both cubic-bezier(.2,1.2,.4,1)}
+@keyframes ticketIn{from{opacity:0;transform:translateY(30px) rotate(-2deg)}to{opacity:1;transform:none}}
+.fact .big{background:linear-gradient(90deg,var(--laterite),var(--laterite-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+
 /* Lite (low data) mode */
 body.lite .heavy{display:none !important}
 body.lite .thumb{height:auto;min-height:56px;background:#F3F5F1 !important}
@@ -320,6 +353,7 @@ body.lite .lite-only{display:block}
   .myroom .acts{justify-content:flex-start}
 }
 @media (prefers-reduced-motion:reduce){
+  .room-card{transform:none !important}
   *,*::before,*::after{animation:none !important;transition:none !important}
 }
 .seg.lang button{min-height:36px;padding:0 10px;font-size:13px}
@@ -448,6 +482,25 @@ var ICON = {
   shield:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>'
 };
 
+/* Hero wall: painted cement blocks, tin roof, barred window */
+function heroWallSvg(){
+  var cols=['#B8472A','#B24328','#BD4D2E','#AD4026','#B5492B','#C0512F'], out='', k=0;
+  for(var r=0,y=30;y<470;r++,y+=34){
+    for(var x=(r%2?-40:0);x<600;x+=80){ k=(k*7+3)%cols.length; out+='<rect x="'+(x+2)+'" y="'+(y+2)+'" width="76" height="30" rx="2" fill="'+cols[k]+'"/><rect x="'+(x+2)+'" y="'+(y+2)+'" width="76" height="2" fill="#D9744F" fill-opacity=".45"/>'; }
+  }
+  var tin=''; for(var t=0;t<600;t+=14){ tin+='<rect x="'+t+'" y="0" width="5" height="26" fill="#6E7378" fill-opacity=".45"/>'; }
+  var bars=''; for(var b=1;b<6;b++){ bars+='<rect x="'+(430+b*20-2)+'" y="70" width="4" height="95" fill="#1D2226"/>'; }
+  return '<svg class="wallsvg" viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+    '<defs><linearGradient id="wtin" x1="0" x2="1"><stop offset="0" stop-color="#8D9297"/><stop offset=".5" stop-color="#C9CDD0"/><stop offset="1" stop-color="#7C8186"/></linearGradient>'+
+    '<linearGradient id="weave" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E0D07" stop-opacity=".55"/><stop offset="1" stop-color="#1E0D07" stop-opacity="0"/></linearGradient>'+
+    '<linearGradient id="wgrime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B1A10" stop-opacity="0"/><stop offset="1" stop-color="#3B1A10" stop-opacity=".5"/></linearGradient></defs>'+
+    '<rect width="600" height="520" fill="#7E2E18"/>'+out+
+    '<rect x="420" y="62" width="140" height="111" fill="#D8CFC2"/><rect x="430" y="70" width="120" height="95" fill="#2B3A44"/><rect x="430" y="70" width="60" height="95" fill="#4F7A8C" fill-opacity=".6"/>'+bars+'<rect x="430" y="115" width="120" height="4" fill="#1D2226"/><rect x="412" y="173" width="156" height="8" fill="#CFC5B7"/>'+
+    '<rect width="600" height="26" fill="url(#wtin)"/>'+tin+'<rect y="24" width="600" height="5" fill="#4F5458"/><rect y="29" width="600" height="60" fill="url(#weave)"/>'+
+    '<rect y="380" width="600" height="90" fill="url(#wgrime)"/><rect y="468" width="600" height="12" fill="#8C8276"/><rect y="480" width="600" height="40" fill="#A0502F"/></svg>';
+}
+function signLetters(t){ return t.split('').map(function(c,i){ return '<span style="animation-delay:'+(0.15+i*0.09).toFixed(2)+'s">'+(c===' '?'&nbsp;':c)+'</span>'; }).join(''); }
+
 function sceneSvg(r, kind){
   var t = TINT[r.type];
   var k = kind || 'room';
@@ -517,9 +570,10 @@ function filtered(){
 function favBtn(r, cls){
   return '<button class="'+cls+'" data-act="fav" data-id="'+r.id+'" aria-pressed="'+isFav(r.id)+'" aria-label="'+(isFav(r.id)?L('Retirer des favoris','Remove from favourites'):L('Ajouter aux favoris','Add to favourites'))+'">'+ICON.heart+'</button>';
 }
+var cardIdx = 0;
 function roomCard(r){
   var t = trust(r);
-  return '<article class="card room-card">'+
+  return '<article class="card room-card" style="--i:'+(cardIdx++)+'">'+
     '<div class="thumb" style="background:'+TINT[r.type]+'">'+sceneSvg(r)+
       '<span class="tag '+verifTag(r.verif)+'">'+ICON.check+' '+verifLabel(r.verif)+'</span>'+favBtn(r,'fav')+
     '</div>'+
@@ -567,6 +621,7 @@ function viewHome(){
       '<div class="eyebrow">'+L('Parakou · rentrée universitaire','Parakou · new academic year')+'</div>'+
       '<h1 style="margin-top:12px">'+L('Ta chambre près du campus. <em>Vérifiée, libre, sans démarcheur.</em>','A room near campus. <em>Checked, available, no middleman.</em>')+'</h1>'+
       '<p class="lead">'+L('Chaque chambre a été visitée par un scout Dispo cette semaine. Tu vois le loyer, l’avance et le coût réel avant de te déplacer.','A Dispo scout visited every room this week. You see the rent, the advance and the real monthly cost before you leave home.')+'</p>'+
+      '<div class="live"><i aria-hidden="true"></i>'+L(ROOMS.length+' chambres libres et vérifiées cette semaine',ROOMS.length+' rooms free and checked this week')+'</div><br>'+
       '<form class="card searchbox" id="home-search">'+
         '<div class="field"><label for="hs-q">'+L('Quartier','Neighbourhood')+'</label><select id="hs-q"><option value="">'+L('Tous les quartiers','All neighbourhoods')+'</option>'+QUARTIERS.map(function(q){return '<option value="'+q.id+'">'+q.id+'</option>';}).join('')+'</select></div>'+
         '<div class="field"><label for="hs-t">'+L('Type','Type')+'</label><select id="hs-t"><option value="">'+L('Tous les types','All types')+'</option>'+TYPES.map(function(t){return '<option value="'+t+'">'+tn(t)+'</option>';}).join('')+'</select></div>'+
@@ -574,10 +629,10 @@ function viewHome(){
         '<button class="btn btn-lat" type="submit">'+L('Chercher','Search')+'</button>'+
       '</form>'+
     '</div>'+
-    '<div class="wall heavy" aria-hidden="true">'+
-      '<div class="sign"><div class="a">À LOUER</div><div class="p">97 ·· ·· ··<br>'+L('Voir démarcheur','Ask the middleman')+'</div></div>'+
+    '<div class="wall heavy" id="herowall" aria-hidden="true">'+heroWallSvg()+
+      '<div class="sign"><div class="a">'+signLetters('À LOUER')+'</div><div class="p">97 ·· ·· ··<br>'+L('Voir démarcheur','Ask the middleman')+'</div></div>'+
       '<div class="strike"></div>'+
-      '<div class="float">'+
+      '<div class="float"><span class="stamp">'+L('VÉRIFIÉE','CHECKED')+'</span>'+
         '<div class="row"><span class="tag tag-vert">'+ICON.check+' '+verifLabel(r4.verif)+'</span><span class="muted" style="font-size:13px">'+r4.q+'</span></div>'+
         '<div class="row" style="margin-top:8px"><h4>'+tn(r4.type)+'</h4><span class="price num">'+F(r4.loyer)+'</span></div>'+
         '<div class="trust-mini"><span class="ring" style="--v:'+t4.total+'"><b>'+t4.total+'</b></span><span>'+L('Indice confiance · avance 3 mois · douche et WC internes','Trust score · 3-month advance · private shower and toilet')+'</span></div>'+
@@ -664,13 +719,15 @@ function mapView(list){
     var p=qPos(r.q); var n = counter[r.q]||0; counter[r.q]=n+1;
     var x = p.x + (n%3-1)*30, y = p.y - Math.floor(n/3)*30;
     var col = r.verif<=2 ? '#16704D' : r.verif<=5 ? '#8A5B00' : '#6A756F';
-    return '<a class="pin" href="#chambre-'+r.id+'" aria-label="'+tn(r.type)+', '+r.q+', '+fmt(r.loyer)+' F"><circle class="halo" cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="22" fill="'+col+'" opacity=".18"/><rect x="'+(x-27).toFixed(0)+'" y="'+(y-13).toFixed(0)+'" width="54" height="24" rx="12" fill="'+col+'"/><text x="'+x.toFixed(0)+'" y="'+(y+4).toFixed(0)+'" font-size="12" font-weight="700" fill="#fff" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif">'+Math.round(r.loyer/1000)+'k F</text></a>';
+    var pd = (list.indexOf(r)*0.07+0.2).toFixed(2);
+    return '<g class="pin-g" style="animation-delay:'+pd+'s"><a class="pin" href="#chambre-'+r.id+'" aria-label="'+tn(r.type)+', '+r.q+', '+fmt(r.loyer)+' F"><circle class="halo" cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="22" fill="'+col+'" opacity=".18"/><rect x="'+(x-27).toFixed(0)+'" y="'+(y-13).toFixed(0)+'" width="54" height="24" rx="12" fill="'+col+'"/><text x="'+x.toFixed(0)+'" y="'+(y+4).toFixed(0)+'" font-size="12" font-weight="700" fill="#fff" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif">'+Math.round(r.loyer/1000)+'k F</text></a></g>';
   }).join('');
   return '<div class="card map-wrap"><svg viewBox="0 0 760 500" role="img" aria-label="'+L('Plan schématique des chambres autour du campus','Schematic map of rooms around campus')+'">'+
     '<rect width="760" height="500" rx="12" fill="#F6F4EE"/>'+
     '<path d="M0 330 C 180 300, 300 360, 760 300" stroke="#E2C9B9" stroke-width="16" fill="none"/>'+
     '<path d="M390 0 C 370 160, 410 330, 380 500" stroke="#E2C9B9" stroke-width="12" fill="none"/>'+
     rings+
+    [0,1,2].map(function(k){ return '<circle cx="380" cy="250" r="20" fill="none" stroke="#B4462A" stroke-width="3" opacity="0"><animate attributeName="r" from="20" to="300" dur="3.6s" begin="'+(k*1.2)+'s" repeatCount="indefinite"/><animate attributeName="opacity" values=".5;0" dur="3.6s" begin="'+(k*1.2)+'s" repeatCount="indefinite"/></circle>'; }).join('')+
     '<g><rect x="330" y="232" width="100" height="36" rx="8" fill="#16211C"/><text x="380" y="255" font-size="13" font-weight="700" fill="#fff" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif">'+L('Campus UP','UP campus')+'</text></g>'+
     labels+pins+
   '</svg><div class="map-legend"><span><b style="color:#16704D">●</b> '+L('vérifiée il y a 2 j max','checked in the last 2 days')+'</span><span><b style="color:#8A5B00">●</b> '+L('3 à 5 j','3 to 5 days')+'</span><span><b style="color:#6A756F">●</b> '+L('6 à 7 j','6 to 7 days')+'</span><span>'+L('Plan schématique, distances indicatives (démo)','Schematic map, approximate distances (demo)')+'</span></div></div>';
@@ -936,21 +993,71 @@ function toast(msg){
   clearTimeout(toast._t); toast._t = setTimeout(function(){ t.innerHTML=''; }, 2600);
 }
 
+/* ---------- WOW interactions ---------- */
+var REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function bindWow(){
+  if(REDUCE) return;
+  document.querySelectorAll('.room-card').forEach(function(c){
+    c.addEventListener('mousemove', function(e){ var r=c.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; c.style.transform='perspective(900px) rotateX('+(-y*6).toFixed(2)+'deg) rotateY('+(x*8).toFixed(2)+'deg) translateY(-4px)'; });
+    c.addEventListener('mouseleave', function(){ c.style.transform=''; });
+  });
+  var w=document.getElementById('herowall');
+  if(w){
+    var sign=w.querySelector('.sign'), fl=w.querySelector('.float');
+    w.addEventListener('mousemove', function(e){ var r=w.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; sign.style.translate=(x*-14).toFixed(1)+'px '+(y*-10).toFixed(1)+'px'; fl.style.translate=(x*18).toFixed(1)+'px '+(y*14).toFixed(1)+'px'; });
+    w.addEventListener('mouseleave', function(){ sign.style.translate=''; fl.style.translate=''; });
+  }
+}
+/* count-up for the hero figures: animates the first number found in each .fact .big */
+function countUp(){
+  if(REDUCE) return;
+  document.querySelectorAll('.fact .big').forEach(function(el){
+    var tn=null, wk=document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while(wk.nextNode()){ if(/\d/.test(wk.currentNode.nodeValue)){ tn=wk.currentNode; break; } }
+    if(!tn) return;
+    var full=tn.nodeValue, m=full.match(/\d[\d\s  .,]*\d|\d/); if(!m) return;
+    var raw=m[0], sep=(raw.match(/[\s  .,]/)||[''])[0], target=parseInt(raw.replace(/\D/g,''),10); if(!(target>9)) return;
+    var t0=performance.now(), dur=1100;
+    (function f(t){ var p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3), v=Math.round(target*e);
+      var str=sep?String(v).replace(/\B(?=(\d{3})+(?!\d))/g,sep):String(v);
+      tn.nodeValue=full.replace(raw,p<1?str:raw); if(p<1) requestAnimationFrame(f); })(t0);
+  });
+}
+document.addEventListener('pointerdown', function(e){
+  var b=e.target.closest && e.target.closest('.btn'); if(!b || REDUCE) return;
+  var r=b.getBoundingClientRect(), d=Math.max(r.width,r.height), sp=document.createElement('span');
+  sp.className='ripple'; sp.style.width=sp.style.height=d+'px'; sp.style.left=(e.clientX-r.left-d/2)+'px'; sp.style.top=(e.clientY-r.top-d/2)+'px';
+  b.appendChild(sp); setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); }, 650);
+});
+function confetti(){
+  if(REDUCE) return;
+  var cv=document.createElement('canvas'); cv.id='confetti'; document.body.appendChild(cv);
+  var W=cv.width=innerWidth, H=cv.height=innerHeight, ctx=cv.getContext('2d');
+  var cols=['#B4462A','#16704D','#F5C518','#16211C','#EE9C80'], P=[];
+  for(var i=0;i<150;i++) P.push({x:W/2+(Math.random()-.5)*160,y:H*0.6,vx:(Math.random()-.5)*15,vy:-Math.random()*17-6,s:Math.random()*8+5,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%cols.length]});
+  var t0=performance.now();
+  (function f(t){ var dt=t-t0; ctx.clearRect(0,0,W,H);
+    P.forEach(function(p){ p.vy+=.45; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.globalAlpha=Math.max(0,1-dt/2400); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); ctx.restore(); });
+    if(dt<2400) requestAnimationFrame(f); else cv.remove(); })(t0);
+}
+
 /* ---------- Router ---------- */
 function route(){
   var h = (location.hash||'').replace('#','') || 'accueil';
   var app = document.getElementById('app');
   var nav = h.indexOf('chambre-')===0 ? 'chercher' : h;
   document.querySelectorAll('nav.main a').forEach(function(a){ if(a.getAttribute('data-nav')===nav) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-  var html;
+  var html; cardIdx = 0;
   if(h==='chercher') html = viewSearch();
   else if(h.indexOf('chambre-')===0) html = viewDetail(h.slice(8));
   else if(h==='proprietaires') html = viewLandlord();
   else if(h==='scouts') html = viewScouts();
   else if(h==='modele') html = viewModel();
   else html = viewHome();
+  app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
   app.innerHTML = html;
   applyCur(app);
+  bindWow(); countUp();
   bindView();
 }
 var lastRoute = null;
@@ -1059,7 +1166,7 @@ document.addEventListener('click', function(e){
   if(act==='slot'){ S.booking.slot = parseInt(v,10); renderModal(); return; }
   if(act==='to-pay'){ if(S.booking.slot!==null){ S.booking.step='pay'; renderModal(); } return; }
   if(act==='op'){ var ph=document.getElementById('pay-phone'); if(ph) S.booking.phone=ph.value; S.booking.op = v; renderModal(); return; }
-  if(act==='validate'){ S.booking.step='done'; S.booking.code = 'DSP-'+(1000+hashStr(S.booking.id+S.booking.slot+Date.now())%9000); renderModal(); return; }
+  if(act==='validate'){ confetti(); S.booking.step='done'; S.booking.code = 'DSP-'+(1000+hashStr(S.booking.id+S.booking.slot+Date.now())%9000); renderModal(); return; }
   if(act==='alert'){ openModal('alert'); return; }
   if(act==='my-conf' || act==='my-loue' || act==='my-libre'){
     S.my.forEach(function(m){ if(m.id===id){
