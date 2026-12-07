@@ -333,6 +333,7 @@ body.lite .lite-only{display:block}
   <div class="wrap">
     <a class="logo" href="#accueil" id="logo">dispo<i aria-hidden="true"></i><small>Parakou</small></a>
     <nav class="main" id="mainnav"></nav>
+    <div class="seg lang" role="group" aria-label="Currency / Devise"><button data-act="cur" data-v="XOF" id="cur-xof">F CFA</button><button data-act="cur" data-v="MAD" id="cur-mad">MAD</button></div>
     <div class="seg lang" role="group" aria-label="Language / Langue"><button data-act="lang" data-v="en" id="lang-en">EN</button><button data-act="lang" data-v="fr" id="lang-fr">FR</button></div>
     <div class="lite-toggle"><span class="t" id="lite-label"></span><button class="switch" id="lite" role="switch" aria-checked="false" aria-labelledby="lite-label"></button></div>
   </div>
@@ -350,6 +351,23 @@ body.lite .lite-only{display:block}
 var LANG = 'en';
 try{ var sl = localStorage.getItem('dispo-lang'); if(sl==='fr'||sl==='en') LANG = sl; }catch(e){}
 function L(fr,en){ return LANG==='en' ? en : fr; }
+var CUR = 'XOF', RATE = 59.84; /* 1 MAD ≈ 59.84 F CFA (1 EUR = 655.957 F CFA ≈ 10.96 MAD, Dec 2026) */
+try{ var sc = localStorage.getItem('dispo-cur'); if(sc==='MAD'||sc==='XOF') CUR = sc; }catch(e){}
+function madNum(v){ var n = Math.round(v); return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, LANG==='en' ? ',' : '\u202F'); }
+function toNum(t){ return parseFloat(t.replace(/[,\u202F\u00A0 ]/g,'')); }
+function convText(t){
+  t = t.replace(/(\d+(?:[.,]\d+)?)\s?M\s?F\b/g, function(_,x){ var v = parseFloat(x.replace(',','.'))*1e6/RATE; return (v>=1e6 ? (LANG==='en'? (v/1e6).toFixed(2) : (v/1e6).toFixed(2).replace('.',','))+' M MAD' : madNum(v)+' MAD'); });
+  t = t.replace(/(\d+)k F\b/g, function(_,x){ return madNum(parseInt(x,10)*1000/RATE)+' MAD'; });
+  t = t.replace(/(\d{1,3}(?:[,\u202F ]\d{3})+|\d+)\s?[–-]\s?(\d{1,3}(?:[,\u202F ]\d{3})+|\d+)[\u00A0 ]?F\b/g, function(_,a,b){ return madNum(toNum(a)/RATE)+'–'+madNum(toNum(b)/RATE)+'\u00A0MAD'; });
+  t = t.replace(/(\d{1,3}(?:[,\u202F ]\d{3})+|\d+)[\u00A0 ]?F(?! CFA)\b/g, function(_,a){ return madNum(toNum(a)/RATE)+'\u00A0MAD'; });
+  return t;
+}
+function applyCur(root){
+  if(CUR!=='MAD' || !root) return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list=[];
+  while((n = w.nextNode())){ if(/\dk? ?M? ?F\b|\d[\u00A0 ]F\b/.test(n.nodeValue)) list.push(n); }
+  list.forEach(function(x){ x.nodeValue = convText(x.nodeValue); });
+}
 
 /* ---------- Data (fictional demo listings) ---------- */
 var QUARTIERS = [
@@ -533,6 +551,8 @@ function renderChrome(){
   document.getElementById('lite-label').textContent = L('Données légères','Low data');
   document.getElementById('lang-en').setAttribute('aria-pressed', String(LANG==='en'));
   document.getElementById('lang-fr').setAttribute('aria-pressed', String(LANG==='fr'));
+  document.getElementById('cur-xof').setAttribute('aria-pressed', String(CUR==='XOF'));
+  document.getElementById('cur-mad').setAttribute('aria-pressed', String(CUR==='MAD'));
   document.getElementById('foot').innerHTML = '<div><strong style="color:var(--ink)">Dispo</strong> · '+L('chambres étudiantes vérifiées à Parakou · projet étudiant, prototype 2026','verified student rooms in Parakou · student project, 2026 prototype')+'</div><div>'+L('Avance sur loyer plafonnée à 3 mois : loi n°2018-12 sur le bail à usage d’habitation.','Rent advance capped at 3 months: Benin law no. 2018-12 on residential leases.')+'</div>';
 }
 
@@ -905,12 +925,14 @@ function renderModal(){
   var root = document.getElementById('modal-root');
   if(!modalState){ root.innerHTML=''; return; }
   root.innerHTML = modalState==='booking' ? modalBooking() : modalAlert(modalState==='alert-done');
+  applyCur(root);
   var first = root.querySelector('.modal button, .modal input, .modal select');
   if(first) first.focus();
 }
 function toast(msg){
   var t = document.getElementById('toast-root');
   t.innerHTML = '<div class="toast">'+esc(msg)+'</div>';
+  applyCur(t);
   clearTimeout(toast._t); toast._t = setTimeout(function(){ t.innerHTML=''; }, 2600);
 }
 
@@ -928,6 +950,7 @@ function route(){
   else if(h==='modele') html = viewModel();
   else html = viewHome();
   app.innerHTML = html;
+  applyCur(app);
   bindView();
 }
 var lastRoute = null;
@@ -950,7 +973,7 @@ function bindView(){
   });
   var fmax = document.getElementById('f-max');
   if(fmax){
-    fmax.addEventListener('input', function(){ document.getElementById('f-max-v').textContent = F(fmax.value); });
+    fmax.addEventListener('input', function(){ var el=document.getElementById('f-max-v'); el.textContent = F(fmax.value); applyCur(el); });
     fmax.addEventListener('change', function(){ S.f.max = parseInt(fmax.value,10); rerender(); });
     ['douche','compteur','meuble','coloc','fresh'].forEach(function(k){
       var el = document.getElementById('f-'+k); el.addEventListener('change', function(){ S.f[k] = el.checked; rerender(); });
@@ -963,7 +986,7 @@ function bindView(){
   if(pf){
     ['p-type','p-q','p-av'].forEach(function(id){ document.getElementById(id).addEventListener('change', function(e){ var key={'p-type':'type','p-q':'q','p-av':'av'}[id]; S.pub.loyer = document.getElementById('p-loyer').value; S.pub[key]=e.target.value; rerender(); }); });
     var pl = document.getElementById('p-loyer');
-    pl.addEventListener('input', function(){ S.pub.loyer = pl.value; var pc = pubCheck(); document.getElementById('p-price').innerHTML = pc.priceMsg; document.getElementById('p-submit').disabled = !pc.canPay; });
+    pl.addEventListener('input', function(){ S.pub.loyer = pl.value; var pc = pubCheck(); document.getElementById('p-price').innerHTML = pc.priceMsg; applyCur(document.getElementById('p-price')); document.getElementById('p-submit').disabled = !pc.canPay; });
     pf.addEventListener('submit', function(e){
       e.preventDefault();
       S.pub.loyer = document.getElementById('p-loyer').value;
@@ -1009,6 +1032,10 @@ document.addEventListener('click', function(e){
   var el = e.target.closest('[data-act]');
   if(!el) return;
   var act = el.getAttribute('data-act'), v = el.getAttribute('data-v'), id = el.getAttribute('data-id');
+  if(act==='cur'){
+    if(v!==CUR){ CUR = v; try{ localStorage.setItem('dispo-cur', CUR); }catch(err){} renderChrome(); rerender(); if(modalState) renderModal(); toast(CUR==='MAD' ? L('Montants en dirhams · 1 MAD ≈ 60 F CFA','Amounts in dirhams · 1 MAD ≈ 60 CFA F') : L('Montants en francs CFA','Amounts in CFA francs')); }
+    return;
+  }
   if(act==='lang'){
     if(v!==LANG){ LANG = v; try{ localStorage.setItem('dispo-lang', LANG); }catch(err){} renderChrome(); rerender(); if(modalState) renderModal(); toast(L('Langue : français','Language: English')); }
     return;
